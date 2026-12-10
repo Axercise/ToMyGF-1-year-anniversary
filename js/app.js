@@ -2,7 +2,11 @@ import * as THREE from 'three';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CelestialGardenScene } from './scene3d.js';
-import { initGalacticVideoStream, initCursorStardust } from './videoStream.js';
+import {
+  initGalacticVideoStream,
+  initCursorStardust,
+  prebakeBackdropImages
+} from './videoStream.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -15,9 +19,10 @@ const garden = new CelestialGardenScene(webglCanvas);
 const videoController = initGalacticVideoStream(galacticVideo);
 initCursorStardust(stardustCanvas);
 
-// Backdrop Fade-Blur Elements
+// Backdrop Fade-Blur Elements (pre-baked once into soft low-res textures — zero live CSS blur lag!)
 const plateNebula = document.getElementById('bg-plate-nebula');
 const plateBokeh = document.getElementById('bg-plate-bokeh');
+prebakeBackdropImages([plateNebula, plateBokeh]);
 const railFill = document.getElementById('rail-fill');
 const railDots = Array.from(document.querySelectorAll('.rail-dot'));
 const railTargets = railDots.map((dot) => parseFloat(dot.dataset.target || '0'));
@@ -50,17 +55,15 @@ const masterTl = gsap.timeline({
         }
       }
 
-      // GPU-composited Background Cross-Fade (only opacity & transform — zero per-frame blur re-rasterization!)
+      // Pure opacity cross-fade on pre-blurred textures (zero per-frame scale/blur re-rasterization!)
       const bokehMix = THREE.MathUtils.smoothstep(p, 0.18, 0.72);
       if (plateNebula) {
-        plateNebula.style.opacity = (0.42 - bokehMix * 0.18).toFixed(3);
-        plateNebula.style.transform = `translate3d(0, 0, 0) scale(${(1.02 + p * 0.12).toFixed(3)})`;
+        plateNebula.style.opacity = (0.38 - bokehMix * 0.18).toFixed(3);
       }
       if (plateBokeh) {
-        plateBokeh.style.opacity = (0.08 + bokehMix * 0.32).toFixed(3);
-        plateBokeh.style.transform = `translate3d(0, 0, 0) scale(${(1.12 - bokehMix * 0.08).toFixed(3)})`;
+        plateBokeh.style.opacity = (0.06 + bokehMix * 0.28).toFixed(3);
       }
-      videoController.setIntensity(0.65 + Math.sin(p * Math.PI) * 0.35);
+      videoController.setIntensity(0.65 + Math.sin(p * Math.PI) * 0.3);
     }
   }
 });
@@ -132,41 +135,6 @@ masterTl.to(
   0.78
 );
 
-// Only animate the letter's iridescent conic border when Chapter 5 is actually visible on screen
-let borderAngle = 0;
-let isLetterVisible = false;
-let borderRafId = null;
-let lastBorderTime = 0;
-
-function spinIridescentBorder(now) {
-  if (!isLetterVisible || document.hidden) {
-    borderRafId = null;
-    return;
-  }
-  if (now - lastBorderTime >= 33) {
-    lastBorderTime = now;
-    borderAngle = (borderAngle + 1.3) % 360;
-    if (holoLetter) {
-      holoLetter.style.setProperty('--border-angle', `${borderAngle.toFixed(1)}deg`);
-    }
-  }
-  borderRafId = requestAnimationFrame(spinIridescentBorder);
-}
-
-function setLetterVisibility(visible) {
-  if (isLetterVisible === visible) return;
-  isLetterVisible = visible;
-  if (visible && !borderRafId) {
-    borderRafId = requestAnimationFrame(spinIridescentBorder);
-  }
-}
-
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && isLetterVisible && !borderRafId) {
-    borderRafId = requestAnimationFrame(spinIridescentBorder);
-  }
-});
-
 // Synchronized 3D Holographic Love Letter DOM Emergence & Unfolding Pose (0.82 -> 0.99)
 let isLetterInteractive = false;
 gsap.fromTo(
@@ -192,9 +160,7 @@ gsap.fromTo(
           isLetterInteractive = interactive;
           letterStage.classList.toggle('is-interactive', interactive);
         }
-        setLetterVisibility(self.progress > 0.02);
-      },
-      onLeaveBack: () => setLetterVisibility(false)
+      }
     }
   }
 );
