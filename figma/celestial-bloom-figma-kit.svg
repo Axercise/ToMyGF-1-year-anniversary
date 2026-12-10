@@ -1,0 +1,227 @@
+<svg width="4640" height="1080" viewBox="0 0 4640 1080" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Aurora Maximalism Gradients -->
+    <linearGradient id="bgVoid" x1="0" y1="0" x2="1440" y2="960" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#090414" />
+      <stop offset="50%" stop-color="#15072A" />
+      <stop offset="100%" stop-color="#0A0416" />
+    </linearGradient>
+    <radialGradient id="nebulaPink" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#FF006E" stop-opacity="0.42" />
+      <stop offset="45%" stop-color="#A855F7" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#090414" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="nebulaViolet" cx="30%" cy="30%" r="50%">
+      <stop offset="0%" stop-color="#5D34D0" stop-opacity="0.48" />
+      <stop offset="65%" stop-color="#EC4899" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#090414" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="petalGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#2D0A4E" />
+      <stop offset="45%" stop-color="#C81D77" />
+      <stop offset="85%" stop-color="#FF2A85" />
+      <stop offset="100%" stop-color="#FFD6EE" />
+    </linearGradient>
+    <linearGradient id="pillBtnGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5D34D0" />
+      <stop offset="100%" stop-color="#FF006E" />
+    </linearGradient>
+    <linearGradient id="textBloomGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FFF0F8" />
+      <stop offset="45%" stop-color="#FF6EC7" />
+      <stop offset="78%" stop-color="#FF006E" />
+      <stop offset="100%" stop-color="#00F0FF" />
+    </linearGradient>
+    <linearGradient id="envFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#190833" />
+      <stop offset="50%" stop-color="#351058" />
+      <stop offset="100%" stop-color="#18072E" />
+    </linearGradient>
+    <linearGradient id="letterGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1D093B" stop-opacity="0.94" />
+      <stop offset="55%" stop-color="#320C52" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#15062B" stop-opacity="0.95" />
+    </linearGradient>
+  </defs>
+
+  <!-- ====================================================================== -->
+  <!-- FRAME 01: HERO — SPARKLING GALACTIC SEED & FLORAL GIFT INTRO           -->
+  <!-- ====================================================================== -->
+  <g id="Frame_01_Hero_Galactic_Seed" transform="translate(60, 60)">
+    <rect width="1440" height="960" rx="24" fill="url(#bgVoid)" />
+    <ellipse cx="720" cy="480" rx="640" ry="400" fill="url(#nebulaPink)" />
+    <ellipse cx="420" cy="310" rx="480" ry="320" fill="url(#nebulaViolet)" />
+
+    <!-- Top Floating HUD -->
+    <g id="HUD_Top">
+      <rect x="48" y="32" width="220" height="44" rx="22" fill="#140828" fill-opacity="0.78" stroke="#EC4899" stroke-opacity="0.45" />
+      <circle cx="72" cy="54" r="6" fill="#FF006E" />
+      <text x="90" y="60" fill="#FDF2F8" font-family="Prompt, Noto Sans Thai, Inter, sans-serif" font-size="15" font-weight="600">ของขวัญแด่คนพิเศษ</text>
+
+      <rect x="1030" y="32" width="184" height="44" rx="22" fill="url(#pillBtnGrad)" stroke="#FFC8EB" stroke-opacity="0.55" />
+      <text x="1122" y="60" text-anchor="middle" fill="#FFFFFF" font-family="Prompt, Noto Sans Thai, sans-serif" font-size="14" font-weight="600">▶ เล่นวิดีโออนิเมชัน</text>
+
+      <rect x="1228" y="32" width="164" height="44" rx="22" fill="#1A0A32" fill-opacity="0.82" stroke="#A855F7" stroke-opacity="0.5" />
+      <text x="1310" y="60" text-anchor="middle" fill="#FDF2F8" font-family="Prompt, Noto Sans Thai, sans-serif" font-size="14" font-weight="600">♪ เปิดเสียงเพลง</text>
+    </g>
+
+    <!-- Stardust Particles -->
+    <g id="Stardust_Field_01" opacity="0.85">
+      <circle cx="210" cy="190" r="2.5" fill="#FF77C8" />
+      <circle cx="340" cy="640" r="3" fill="#00F0FF" />
+      <circle cx="1180" cy="250" r="3" fill="#FF006E" />
+      <circle cx="1060" cy="690" r="2.5" fill="#FFF0F8" />
+      <circle cx="860" cy="540" r="4" fill="#FF77C8" />
+      <circle cx="580" cy="560" r="3.5" fill="#00F0FF" />
+    </g>
+
+    <!-- Hero Typography -->
+    <g id="Hero_Typography">
+      <rect x="570" y="132" width="300" height="36" rx="18" fill="#5D34D0" fill-opacity="0.45" stroke="#FF006E" stroke-opacity="0.5" />
+      <text x="720" y="156" text-anchor="middle" fill="#FBCFE8" font-family="Prompt, Noto Sans Thai, sans-serif" font-size="14" font-weight="600">ของขวัญวันเกิด &amp; วันครบรอบของเรา</text>
+
+      <text x="720" y="260" text-anchor="middle" fill="#FFFFFF" font-family="Prompt, Noto Sans Thai, Inter, sans-serif" font-size="84" font-weight="900">ดอกไม้แห่ง</text>
+      <text x="720" y="358" text-anchor="middle" fill="url(#textBloomGrad)" font-family="Prompt, Noto Sans Thai, Inter, sans-serif" font-size="88" font-weight="900">จักรวาลของเธอ</text>
+
+      <text x="720" y="422" text-anchor="middle" fill="#FAE0F4" fill-opacity="0.85" font-family="Noto Sans Thai, Prompt, sans-serif" font-size="18">ท่ามกลางกาแล็กซีสีชมพูระยิบระยับ มีดอกไม้หนึ่งดอกที่ซ่อนคำอวยพรและหัวใจของเค้าเอาไว้</text>
+    </g>
+
+    <!-- 3D Shimmering Floral Bud Centerpiece -->
+    <g id="3D_Seed_Bud" transform="translate(720, 625)">
+      <path d="M0 40 C 8 110, -8 180, 0 250" stroke="#7B2CBF" stroke-width="8" stroke-linecap="round" />
+      <path d="M0 30 C -58 -10, -48 -110, 0 -145 C 48 -110, 58 -10, 0 30 Z" fill="url(#petalGrad)" opacity="0.95" />
+      <path d="M-12 34 C -85 5, -92 -82, -26 -122 C -10 -70, -4 -10, -12 34 Z" fill="url(#petalGrad)" opacity="0.82" />
+      <path d="M12 34 C 85 5, 92 -82, 26 -122 C 10 -70, 4 -10, 12 34 Z" fill="url(#petalGrad)" opacity="0.82" />
+      <circle cx="0" cy="-42" r="22" fill="#FFF0FB" opacity="0.7" />
+    </g>
+
+    <!-- Scroll Indicator -->
+    <g id="Scroll_Cue" transform="translate(720, 875)">
+      <text x="0" y="-22" text-anchor="middle" fill="#F9A8D4" font-family="Prompt, Noto Sans Thai, sans-serif" font-size="14">เลื่อนลงเพื่อขยายดอกไม้และเปิดจดหมาย</text>
+      <rect x="-13" y="-8" width="26" height="42" rx="13" fill="#140828" stroke="#F472B6" stroke-width="2" />
+      <rect x="-2" y="0" width="4" height="10" rx="2" fill="#FFFFFF" />
+    </g>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- FRAME 02: SPROUTING 3D BLOOM & 360 ORBITAL ROTATION                    -->
+  <!-- ====================================================================== -->
+  <g id="Frame_02_Sprouting_3D_Bloom" transform="translate(1600, 60)">
+    <rect width="1440" height="960" rx="24" fill="url(#bgVoid)" />
+    <ellipse cx="760" cy="470" rx="680" ry="440" fill="url(#nebulaPink)" />
+    <ellipse cx="960" cy="360" rx="460" ry="340" fill="url(#nebulaViolet)" />
+
+    <!-- Expanded 3D Rotating Flower + 6 Sprouting Helical Tendrils & Mini-Buds -->
+    <g id="3D_Expanded_Sprouting_Flower" transform="translate(760, 490)">
+      <!-- Main Stem -->
+      <path d="M0 60 C 20 180, -24 300, 8 440" stroke="#9D4EDD" stroke-width="14" stroke-linecap="round" />
+
+      <!-- 6 Sprouting Bioluminescent Tendrils ("การแตกหน่อ") -->
+      <path d="M0 95 C -140 60, -250 -40, -310 -140" stroke="#FF006E" stroke-width="5" stroke-linecap="round" />
+      <path d="M0 110 C 150 75, 270 -20, 330 -125" stroke="#00F0FF" stroke-width="5" stroke-linecap="round" />
+      <path d="M0 135 C -180 145, -280 85, -350 25" stroke="#EC4899" stroke-width="4.5" stroke-linecap="round" />
+      <path d="M0 135 C 180 145, 280 85, 350 25" stroke="#A855F7" stroke-width="4.5" stroke-linecap="round" />
+
+      <!-- Sprouted Secondary Mini-Blossoms -->
+      <g transform="translate(-310, -140) rotate(-32)">
+        <ellipse cx="0" cy="-22" rx="18" ry="34" fill="url(#petalGrad)" />
+        <ellipse cx="-18" cy="-14" rx="15" ry="28" transform="rotate(-35 -18 -14)" fill="url(#petalGrad)" opacity="0.85" />
+        <ellipse cx="18" cy="-14" rx="15" ry="28" transform="rotate(35 18 -14)" fill="url(#petalGrad)" opacity="0.85" />
+        <circle cx="0" cy="-10" r="8" fill="#00F0FF" />
+      </g>
+      <g transform="translate(330, -125) rotate(32)">
+        <ellipse cx="0" cy="-22" rx="18" ry="34" fill="url(#petalGrad)" />
+        <ellipse cx="-18" cy="-14" rx="15" ry="28" transform="rotate(-35 -18 -14)" fill="url(#petalGrad)" opacity="0.85" />
+        <ellipse cx="18" cy="-14" rx="15" ry="28" transform="rotate(35 18 -14)" fill="url(#petalGrad)" opacity="0.85" />
+        <circle cx="0" cy="-10" r="8" fill="#FF77C8" />
+      </g>
+      <g transform="translate(-350, 25) rotate(-55)">
+        <ellipse cx="0" cy="-18" rx="15" ry="28" fill="url(#petalGrad)" />
+        <circle cx="0" cy="-8" r="7" fill="#FFF0F8" />
+      </g>
+      <g transform="translate(350, 25) rotate(55)">
+        <ellipse cx="0" cy="-18" rx="15" ry="28" fill="url(#petalGrad)" />
+        <circle cx="0" cy="-8" r="7" fill="#00F0FF" />
+      </g>
+
+      <!-- Grand Outer & Inner Whorls of Main 3D Celestial Rose-Lotus -->
+      <ellipse cx="0" cy="-155" rx="76" ry="155" fill="url(#petalGrad)" opacity="0.92" />
+      <ellipse cx="0" cy="-155" rx="76" ry="155" transform="rotate(40)" fill="url(#petalGrad)" opacity="0.9" />
+      <ellipse cx="0" cy="-155" rx="76" ry="155" transform="rotate(-40)" fill="url(#petalGrad)" opacity="0.9" />
+      <ellipse cx="0" cy="-155" rx="76" ry="155" transform="rotate(78)" fill="url(#petalGrad)" opacity="0.86" />
+      <ellipse cx="0" cy="-155" rx="76" ry="155" transform="rotate(-78)" fill="url(#petalGrad)" opacity="0.86" />
+      <ellipse cx="0" cy="-155" rx="72" ry="140" transform="rotate(116)" fill="url(#petalGrad)" opacity="0.82" />
+      <ellipse cx="0" cy="-155" rx="72" ry="140" transform="rotate(-116)" fill="url(#petalGrad)" opacity="0.82" />
+      <ellipse cx="0" cy="-110" rx="58" ry="118" transform="rotate(20)" fill="url(#petalGrad)" />
+      <ellipse cx="0" cy="-110" rx="58" ry="118" transform="rotate(-20)" fill="url(#petalGrad)" />
+      <circle cx="0" cy="-18" r="46" fill="#FFF0FB" />
+      <circle cx="0" cy="-18" r="26" fill="#FF006E" />
+    </g>
+
+    <!-- Story Card Overlay -->
+    <g id="Story_Card_Sprouting" transform="translate(96, 560)">
+      <rect width="440" height="236" rx="28" fill="url(#letterGlass)" stroke="#F472B6" stroke-opacity="0.45" stroke-width="1.5" />
+      <text x="36" y="64" fill="#FFFFFF" font-family="Prompt, Noto Sans Thai, sans-serif" font-size="28" font-weight="800">แตกหน่องดงาม</text>
+      <text x="36" y="102" fill="#F9A8D4" font-family="Prompt, Noto Sans Thai, sans-serif" font-size="26" font-weight="800">หมุนรอบจักรวาลที่มีแค่เรา</text>
+      <text x="36" y="148" fill="#FAE0F4" fill-opacity="0.86" font-family="Noto Sans Thai, Prompt, sans-serif" font-size="16">กิ่งก้านเรืองแสงค่อยๆ แตกหน่อออกเป็นดอกไม้ดวงเล็กๆ</text>
+      <text x="36" y="176" fill="#FAE0F4" fill-opacity="0.86" font-family="Noto Sans Thai, Prompt, sans-serif" font-size="16">หมุนโอบล้อมรอบตัวในมิติ 3D แทนทุกความทรงจำตลอด 1 ปี</text>
+    </g>
+  </g>
+
+  <!-- ====================================================================== -->
+  <!-- FRAME 03: CLIMAX — 3D ZOOM-IN OPENING ENVELOPE & HOLOGRAPHIC LETTER    -->
+  <!-- ====================================================================== -->
+  <g id="Frame_03_3D_Opening_Love_Letter" transform="translate(3140, 60)">
+    <rect width="1440" height="960" rx="24" fill="url(#bgVoid)" />
+    <ellipse cx="720" cy="520" rx="700" ry="450" fill="url(#nebulaPink)" />
+    <ellipse cx="720" cy="200" rx="520" ry="260" fill="url(#nebulaViolet)" />
+
+    <!-- Ascending Floral Halo Canopy at Top -->
+    <g id="Floral_Canopy_Halo" transform="translate(720, 105) scale(0.72)" opacity="0.72">
+      <ellipse cx="0" cy="-90" rx="68" ry="135" transform="rotate(-65)" fill="url(#petalGrad)" />
+      <ellipse cx="0" cy="-90" rx="68" ry="135" transform="rotate(-25)" fill="url(#petalGrad)" />
+      <ellipse cx="0" cy="-90" rx="68" ry="135" transform="rotate(25)" fill="url(#petalGrad)" />
+      <ellipse cx="0" cy="-90" rx="68" ry="135" transform="rotate(65)" fill="url(#petalGrad)" />
+      <circle cx="0" cy="-15" r="34" fill="#FFF0FB" />
+    </g>
+
+    <!-- 3D Opened Crystalline Galactic Envelope Behind the Unfolded Letter -->
+    <g id="3D_Galactic_Envelope_Opened" transform="translate(720, 560)">
+      <!-- Hinged Open Top Flap (3D Perspective Triangle pointing UP) -->
+      <polygon points="-410,-110 410,-110 0,-365" fill="#2A0D49" stroke="#FF3B9A" stroke-width="2" />
+      <!-- Envelope Pocket Body -->
+      <rect x="-410" y="-110" width="820" height="340" rx="16" fill="url(#envFoil)" stroke="#FF3B9A" stroke-width="2" />
+      <polygon points="-410,-110 0,95 -410,230" fill="#260C42" stroke="#EC4899" stroke-opacity="0.5" />
+      <polygon points="410,-110 0,95 410,230" fill="#260C42" stroke="#EC4899" stroke-opacity="0.5" />
+      <polygon points="-410,230 410,230 0,45" fill="#1C0833" stroke="#FF3B9A" stroke-opacity="0.75" />
+    </g>
+
+    <!-- Foreground 3D Unfolded Holographic Love Letter Card -->
+    <g id="3D_Holographic_Letter_Card" transform="translate(350, 230)">
+      <rect width="740" height="490" rx="32" fill="url(#letterGlass)" stroke="url(#textBloomGrad)" stroke-width="2.5" />
+
+      <!-- Celestial Star Emblem -->
+      <polygon points="370,42 378,64 402,67 384,82 390,105 370,92 350,105 356,82 338,67 362,64" fill="url(#textBloomGrad)" />
+      <text x="370" y="134" text-anchor="middle" fill="#F9A8D4" font-family="Prompt, Noto Sans Thai, sans-serif" font-size="15" font-weight="600">แด่คนเก่งของเค้า • วันเกิด &amp; ครบรอบ 1 ปี</text>
+
+      <!-- Main Requested Anniversary Message -->
+      <text x="370" y="206" text-anchor="middle" fill="url(#textBloomGrad)" font-family="Prompt, Noto Sans Thai, sans-serif" font-size="46" font-weight="800">สุขสันต์วันครบรอบ 1 ปี น้าที่รัก</text>
+
+      <!-- Heartfelt Body Prose -->
+      <text x="370" y="266" text-anchor="middle" fill="#FDF2F8" font-family="Noto Sans Thai, Prompt, sans-serif" font-size="18">สุขสันต์วันเกิดและวันครบรอบ 1 ปีของเรานะ ขอบคุณที่เข้ามาเป็นความสุข เป็นรอยยิ้ม</text>
+      <text x="370" y="298" text-anchor="middle" fill="#FDF2F8" font-family="Noto Sans Thai, Prompt, sans-serif" font-size="18">และเป็นจักรวาลที่อบอุ่นที่สุดในทุกๆ วันของเค้า ขอให้ดอกไม้กลางกาแล็กซีดอกนี้</text>
+      <text x="370" y="330" text-anchor="middle" fill="#FDF2F8" font-family="Noto Sans Thai, Prompt, sans-serif" font-size="18">ผลิบานและส่องแสงให้เธอมีความสุขเสมอ รักเธอมากขึ้นทุกวันเลยนะ</text>
+
+      <text x="370" y="382" text-anchor="middle" fill="#FBCFE8" font-family="Prompt, Noto Sans Thai, sans-serif" font-size="19" font-weight="700">รักเธอที่สุดในจักรวาล</text>
+
+      <!-- Interactive Action Pills -->
+      <g transform="translate(115, 414)">
+        <rect x="0" y="0" width="248" height="44" rx="22" fill="url(#pillBtnGrad)" />
+        <text x="124" y="28" text-anchor="middle" fill="#FFFFFF" font-family="Prompt, Noto Sans Thai, sans-serif" font-size="14" font-weight="600">✦ โปรยละอองดาวฉลองครบรอบ</text>
+
+        <rect x="264" y="0" width="236" height="44" rx="22" fill="#1F0B3A" stroke="#A855F7" stroke-opacity="0.6" />
+        <text x="382" y="28" text-anchor="middle" fill="#FDF2F8" font-family="Prompt, Noto Sans Thai, sans-serif" font-size="14" font-weight="600">✉ เล่นท่าเปิดซอง 3D อีกครั้ง</text>
+      </g>
+    </g>
+  </g>
+</svg>

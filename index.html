@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ดอกไม้กลางดาราจักร — ของขวัญวันเกิดและครบรอบ 1 ปี</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='16' fill='%23120724'/%3E%3Cpath d='M18 4l3.6 10.2L32.4 15.4l-8.3 7 2.7 10.6L18 27.1 9.2 33l2.7-10.6-8.3-7 10.8-1.2L18 4z' fill='%23ff006e'/%3E%3C/svg%3E"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Noto+Sans+Thai:wght@300;400;600;700;800&family=Prompt:wght@300;400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./css/styles.css" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/index.js",
+        "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.5/ScrollTrigger.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Multi-Layer Off-Black Galactic Pink Fade-Blur & Live Video Backdrop -->
+  <div class="cosmic-backdrop" aria-hidden="true">
+    <div class="aurora-mesh-base"></div>
+    <img
+      id="bg-plate-nebula"
+      class="bg-fade-plate plate-nebula"
+      src="./assets/galaxy-nebula-pink.jpg"
+      alt=""
+    />
+    <img
+      id="bg-plate-bokeh"
+      class="bg-fade-plate plate-bokeh"
+      src="./assets/galactic-rose-bokeh.jpg"
+      alt=""
+    />
+    <!-- Live 30fps Galactic Light-Leak & Petal Bokeh Animation Video -->
+    <video
+      id="galactic-video"
+      class="galactic-video-layer"
+      autoplay
+      muted
+      loop
+      playsinline
+    ></video>
+    <div class="cosmic-vignette"></div>
+  </div>
+
+  <!-- Real-Time Three.js 3D WebGL Bloom Canvas -->
+  <canvas id="webgl-canvas"></canvas>
+
+  <!-- Interactive Pointer Stardust Trail Canvas -->
+  <canvas id="stardust-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Top Navigation & Cinema Controls -->
+  <header class="floating-hud">
+    <div class="brand-mark">
+      <span class="pulse-gem"></span>
+      <span class="brand-title">ของขวัญแด่คนพิเศษ</span>
+    </div>
+
+    <div class="hud-actions">
+      <button id="btn-auto-cinema" class="glass-pill-btn primary-glow" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M8 5.14v14l11-7-11-7z" />
+        </svg>
+        <span id="cinema-btn-label">เล่นวิดีโออนิเมชัน</span>
+      </button>
+
+      <button id="btn-audio" class="glass-pill-btn" type="button" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+        <span id="audio-btn-label">เปิดเสียงเพลง</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Scroll Progress Constellation Rail -->
+  <aside class="scroll-constellation" aria-label="ลำดับเรื่องราว">
+    <div class="rail-track">
+      <div id="rail-fill" class="rail-fill"></div>
+    </div>
+    <ul class="rail-nodes">
+      <li class="rail-dot is-active" data-target="0" title="ประกายดาวดวงแรก"></li>
+      <li class="rail-dot" data-target="0.28" title="ดอกไม้ผลิบาน"></li>
+      <li class="rail-dot" data-target="0.56" title="แตกหน่อแห่งความทรงจำ"></li>
+      <li class="rail-dot" data-target="0.8" title="ซองจดหมายกลางกาแล็กซี"></li>
+      <li class="rail-dot" data-target="0.99" title="จดหมายรักของเรา"></li>
+    </ul>
+  </aside>
+
+  <!-- Scroll-Choreographed Story Chapters -->
+  <main id="scroll-journey" class="scroll-journey">
+    <!-- Chapter 1: Sparkling Seed & Birthday Floral Gift Intro -->
+    <section class="story-section section-hero" data-chapter="1">
+      <div class="hero-content">
+        <p class="eyebrow-glow">ของขวัญวันเกิด &amp; วันครบรอบของเรา</p>
+        <h1 class="oversized-display">
+          ดอกไม้แห่ง<br />
+          <span class="gradient-bloom-text">จักรวาลของเธอ</span>
+        </h1>
+        <p class="chapter-lead">
+          ท่ามกลางกาแล็กซีสีชมพูระยิบระยับ มีดอกไม้หนึ่งดอกที่ซ่อนคำอวยพรและหัวใจของเค้าเอาไว้
+          ค่อยๆ เลื่อนลงไปช้าๆ เพื่อปลุกให้ดอกไม้ดอกนี้ผลิบานนะ
+        </p>
+
+        <div class="scroll-cue">
+          <span class="scroll-cue-text">เลื่อนลงเพื่อขยายดอกไม้และเปิดจดหมาย</span>
+          <div class="scroll-mouse">
+            <span class="scroll-wheel"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 2: Expanding & Shimmering 3D Bloom -->
+    <section class="story-section section-align-left" data-chapter="2">
+      <article class="aurora-story-card">
+        <h2 class="chapter-heading">ผลิบานและส่องประกายขึ้นในทุกวินาที</h2>
+        <p class="chapter-body">
+          จากตูมดอกไม้เล็กๆ ท่ามกลางละอองดาว ค่อยๆ ขยายใหญ่ขึ้นและคลี่กลีบออกทีละชั้น
+          เหมือนความรักของเค้าที่ชัดเจนและสวยงามขึ้นทุกครั้งที่ได้มองรอยยิ้มของเธอ
+        </p>
+      </article>
+    </section>
+
+    <!-- Chapter 3: 3D Sprouting Tendrils, Secondary Buds & 360° Rotation -->
+    <section class="story-section section-align-right" data-chapter="3">
+      <article class="aurora-story-card">
+        <h2 class="chapter-heading">แตกหน่องดงาม หมุนรอบจักรวาลที่มีแค่เรา</h2>
+        <p class="chapter-body">
+          กิ่งก้านเรืองแสงค่อยๆ แตกหน่อออกเป็นดอกไม้ดวงเล็กๆ หมุนโอบล้อมรอบตัวในมิติ 3D
+          แทนทุกช่วงเวลา ทุกเสียงหัวเราะ และทุกความทรงจำที่เติบโตขึ้นตลอดหนึ่งปีที่ผ่านมา
+        </p>
+      </article>
+    </section>
+
+    <!-- Chapter 4: Encountering & Zooming Into the 3D Galactic Envelope -->
+    <section class="story-section section-center-low" data-chapter="4">
+      <article class="aurora-story-card compact-card">
+        <h2 class="chapter-heading">ข้อความที่ซ่อนอยู่ใต้กลีบดอกไม้</h2>
+        <p class="chapter-body">
+          เลื่อนลงต่ออีกนิดนะ... ซองจดหมายกลางดาราจักรกำลังลอยเข้ามาหาเธอแล้ว
+        </p>
+      </article>
+    </section>
+
+    <!-- Chapter 5: Climax — 3D Zoom-In Unfolding Holographic Love Letter -->
+    <section class="story-section section-letter-climax" data-chapter="5">
+      <div id="letter-stage-3d" class="letter-stage-3d" aria-live="polite">
+        <div id="holographic-letter" class="holographic-letter">
+          <div class="letter-sheen-overlay" aria-hidden="true"></div>
+          <div class="letter-aurora-orb orb-top" aria-hidden="true"></div>
+          <div class="letter-aurora-orb orb-bottom" aria-hidden="true"></div>
+
+          <div class="letter-inner-3d">
+            <div class="letter-crest">
+              <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                <path
+                  d="M18 3L21.6 13.2L32.4 14.4L24.1 21.4L26.8 32L18 26.1L9.2 32L11.9 21.4L3.6 14.4L14.4 13.2L18 3Z"
+                  fill="url(#starGrad)"
+                />
+                <defs>
+                  <linearGradient id="starGrad" x1="3" y1="3" x2="33" y2="33" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FF77C8" />
+                    <stop offset="0.5" stop-color="#FF006E" />
+                    <stop offset="1" stop-color="#00F0FF" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <span class="letter-kicker">แด่คนเก่งของเค้า • วันเกิด &amp; ครบรอบ 1 ปี</span>
+            </div>
+
+            <h2 id="letter-headline" class="letter-headline" spellcheck="false">
+              สุขสันต์วันครบรอบ 1 ปี <span class="nowrap">น้าที่รัก</span>
+            </h2>
+
+            <p id="letter-message" class="letter-message" spellcheck="false">
+              สุขสันต์วันเกิดและวันครบรอบ 1 ปีของเรานะ ขอบคุณที่เข้ามาเป็นความสุข เป็นรอยยิ้ม
+              และเป็นจักรวาลที่อบอุ่นที่สุดในทุกๆ วันของเค้า ขอให้ดอกไม้กลางกาแล็กซีดอกนี้ผลิบานและส่องแสงให้เธอมีความสุขเสมอ
+              ไม่ว่าจะผ่านไปอีกกี่ปี เค้าก็จะอยู่ข้างๆ และรักเธอมากขึ้นทุกวันเลยนะ
+            </p>
+
+            <div class="letter-signature-row">
+              <span id="letter-sign" class="letter-signature" spellcheck="false">รักเธอที่สุดในจักรวาล</span>
+            </div>
+
+            <div class="letter-controls">
+              <button id="btn-celebrate" class="glass-pill-btn primary-glow" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.2 2.2m8.4 8.4l2.2 2.2M18.4 5.6l-2.2 2.2M7.8 16.2l-2.2 2.2" />
+                </svg>
+                <span>โปรยละอองดาวฉลองครบรอบ</span>
+              </button>
+
+              <button id="btn-replay-open" class="glass-pill-btn" type="button">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 8l9 6 9-6" />
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                </svg>
+                <span>เล่นท่าเปิดซอง 3D อีกครั้ง</span>
+              </button>
+
+              <button id="btn-edit-letter" class="glass-pill-btn subtle-btn" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                </svg>
+                <span id="edit-letter-label">แก้ไขข้อความ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,715 @@
+:root {
+  /* Aurora Maximalism Token System — Deep Off-Black Galactic Indigo + Vivid Magenta/Violet/Cyan */
+  --void-deep: #090414;
+  --void-mid: #120724;
+  --aurora-violet: #5d34d0;
+  --aurora-amethyst: #a855f7;
+  --aurora-rose: #ec4899;
+  --aurora-magenta: #ff006e;
+  --aurora-cyan: #00f0ff;
+
+  --text-bright: #fdf2f8;
+  --text-soft: rgba(250, 224, 244, 0.84);
+  --text-muted: rgba(232, 185, 224, 0.66);
+
+  --glass-surface: rgba(20, 8, 40, 0.66);
+  --glass-letter: rgba(22, 8, 44, 0.82);
+
+  --font-display: 'Inter', 'Prompt', 'Noto Sans Thai', sans-serif;
+  --font-body: 'Noto Sans Thai', 'Prompt', 'Inter', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--void-deep);
+  color: var(--text-bright);
+  font-family: var(--font-body);
+  scroll-behavior: auto;
+  overflow-x: hidden;
+}
+
+body {
+  background: radial-gradient(circle at 50% 25%, #190934 0%, #0b0418 55%, #070310 100%);
+  color: var(--text-bright);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   1. MULTI-STAGE FADE-BLUR GALACTIC PINK BACKDROP & LIVE <VIDEO> LAYER
+   ========================================================================== */
+.cosmic-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(145deg, #090414 0%, #15072a 48%, #0b0417 100%);
+}
+
+.aurora-mesh-base {
+  position: absolute;
+  inset: -25%;
+  background:
+    radial-gradient(45% 42% at 22% 28%, rgba(93, 52, 208, 0.42) 0%, transparent 72%),
+    radial-gradient(42% 40% at 78% 34%, rgba(255, 0, 110, 0.34) 0%, transparent 70%),
+    radial-gradient(50% 48% at 52% 76%, rgba(236, 72, 153, 0.3) 0%, transparent 74%),
+    conic-gradient(
+      from 180deg at 50% 50%,
+      rgba(93, 52, 208, 0.22),
+      rgba(255, 0, 110, 0.25),
+      rgba(0, 240, 255, 0.1),
+      rgba(168, 85, 247, 0.24),
+      rgba(93, 52, 208, 0.22)
+    );
+  filter: blur(54px);
+  animation: auroraDrift 22s ease-in-out infinite alternate;
+}
+
+@keyframes auroraDrift {
+  0% {
+    transform: translate3d(-3%, -2%, 0) scale(1.04) rotate(-3deg);
+  }
+  100% {
+    transform: translate3d(3%, 2%, 0) scale(1.12) rotate(4deg);
+  }
+}
+
+.bg-fade-plate {
+  position: absolute;
+  inset: -6%;
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  transition: filter 0.3s ease-out;
+  will-change: opacity, transform, filter;
+}
+
+.plate-nebula {
+  opacity: 0.42;
+  filter: blur(16px) saturate(1.3) brightness(0.75);
+  mix-blend-mode: screen;
+}
+
+.plate-bokeh {
+  opacity: 0.08;
+  filter: blur(28px) saturate(1.35) brightness(0.72);
+  mix-blend-mode: screen;
+}
+
+.galactic-video-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.46;
+  mix-blend-mode: screen;
+  filter: blur(10px) saturate(1.2);
+}
+
+.cosmic-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(12, 5, 24, 0.08) 0%, rgba(9, 4, 20, 0.66) 86%, rgba(7, 3, 16, 0.88) 100%);
+}
+
+/* ==========================================================================
+   2. WEBGL 3D CANVAS & STARDUST POINTER OVERLAY
+   ========================================================================== */
+#webgl-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 2;
+  pointer-events: none;
+}
+
+#stardust-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   3. FLOATING TOP HUD & CONSTELLATION SCROLL PROGRESS
+   ========================================================================== */
+.floating-hud {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 2rem;
+  pointer-events: none;
+}
+
+.brand-mark,
+.hud-actions {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.brand-mark {
+  padding: 0.55rem 1.1rem;
+  border-radius: 999px;
+  background: rgba(18, 7, 36, 0.62);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    0 0 24px rgba(255, 0, 110, 0.22),
+    inset 0 0 0 1px rgba(236, 72, 153, 0.32);
+}
+
+.pulse-gem {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, var(--aurora-magenta) 60%, var(--aurora-violet) 100%);
+  box-shadow: 0 0 14px var(--aurora-magenta), 0 0 26px var(--aurora-rose);
+  animation: gemBeat 2.4s ease-in-out infinite;
+}
+
+@keyframes gemBeat {
+  0%, 100% { transform: scale(0.92); opacity: 0.85; }
+  50% { transform: scale(1.25); opacity: 1; }
+}
+
+.brand-title {
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-bright);
+  text-shadow: 0 0 14px rgba(255, 0, 110, 0.5);
+}
+
+.glass-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.62rem 1.18rem;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-bright);
+  background: rgba(26, 10, 50, 0.72);
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 8px 24px rgba(9, 4, 20, 0.5),
+    inset 0 0 0 1px rgba(168, 85, 247, 0.42);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.glass-pill-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  background: rgba(44, 14, 78, 0.85);
+  box-shadow:
+    0 0 24px rgba(236, 72, 153, 0.55),
+    inset 0 0 0 1px rgba(255, 119, 200, 0.75);
+}
+
+.glass-pill-btn.primary-glow {
+  background: linear-gradient(135deg, rgba(93, 52, 208, 0.88) 0%, rgba(255, 0, 110, 0.88) 100%);
+  box-shadow:
+    0 0 26px rgba(255, 0, 110, 0.52),
+    inset 0 0 0 1px rgba(255, 200, 235, 0.55);
+}
+
+.glass-pill-btn.primary-glow:hover {
+  box-shadow:
+    0 0 36px rgba(255, 0, 110, 0.85),
+    0 0 60px rgba(168, 85, 247, 0.55),
+    inset 0 0 0 1px rgba(255, 235, 248, 0.85);
+}
+
+.glass-pill-btn.is-active {
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.9) 0%, rgba(0, 240, 255, 0.75) 100%);
+  box-shadow: 0 0 28px rgba(0, 240, 255, 0.6);
+}
+
+/* Constellation Progress Rail */
+.scroll-constellation {
+  position: fixed;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  height: 220px;
+}
+
+.rail-track {
+  position: absolute;
+  left: 50%;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  transform: translateX(-50%);
+  border-radius: 99px;
+  background: rgba(168, 85, 247, 0.22);
+  overflow: hidden;
+}
+
+.rail-fill {
+  width: 100%;
+  height: 0%;
+  background: linear-gradient(180deg, var(--aurora-cyan), var(--aurora-amethyst), var(--aurora-magenta));
+  box-shadow: 0 0 12px var(--aurora-magenta);
+}
+
+.rail-nodes {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+.rail-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #1a0933;
+  box-shadow: inset 0 0 0 2px rgba(236, 72, 153, 0.5);
+  cursor: pointer;
+  transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.rail-dot:hover,
+.rail-dot.is-active {
+  transform: scale(1.38);
+  background: #ffffff;
+  box-shadow:
+    0 0 14px var(--aurora-magenta),
+    0 0 26px var(--aurora-rose);
+}
+
+/* ==========================================================================
+   4. STORY SCROLL SECTIONS & OVERSIZED AURORA MAXIMALIST TYPOGRAPHY
+   ========================================================================== */
+.scroll-journey {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+}
+
+.story-section {
+  position: relative;
+  min-height: 125vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 4rem 7vw;
+  pointer-events: none;
+}
+
+.section-hero {
+  min-height: 112vh;
+  justify-content: center;
+  text-align: center;
+  align-items: flex-start;
+  padding-top: 13vh;
+}
+
+.hero-content {
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+}
+
+.eyebrow-glow {
+  display: inline-block;
+  padding: 0.42rem 1.15rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #fbcfe8;
+  background: linear-gradient(90deg, rgba(93, 52, 208, 0.48), rgba(255, 0, 110, 0.48));
+  backdrop-filter: blur(12px);
+  text-shadow: 0 0 16px rgba(255, 0, 110, 0.75);
+  box-shadow: 0 0 28px rgba(255, 0, 110, 0.28);
+}
+
+.oversized-display {
+  font-family: var(--font-display);
+  font-size: clamp(3.1rem, 8.6vw, 7.6rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  text-shadow:
+    0 0 32px rgba(255, 0, 110, 0.48),
+    0 12px 44px rgba(9, 4, 20, 0.85);
+}
+
+.gradient-bloom-text {
+  background: linear-gradient(100deg, #fff0f8 0%, #ff6ec7 36%, #ff006e 68%, #00f0ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 26px rgba(255, 0, 110, 0.55));
+}
+
+.chapter-lead {
+  max-width: 600px;
+  font-size: clamp(1rem, 1.35vw, 1.2rem);
+  line-height: 1.75;
+  color: var(--text-soft);
+  text-shadow: 0 4px 20px rgba(9, 4, 20, 0.95);
+}
+
+.scroll-cue {
+  margin-top: 38vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+  opacity: 0.92;
+}
+
+.scroll-cue-text {
+  font-size: 0.88rem;
+  color: #f9a8d4;
+  text-shadow: 0 0 16px rgba(255, 0, 110, 0.8);
+}
+
+.scroll-mouse {
+  width: 26px;
+  height: 42px;
+  border-radius: 99px;
+  background: rgba(20, 8, 40, 0.6);
+  box-shadow:
+    0 0 18px rgba(255, 0, 110, 0.4),
+    inset 0 0 0 2px rgba(244, 114, 182, 0.7);
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+
+.scroll-wheel {
+  width: 4px;
+  height: 9px;
+  border-radius: 99px;
+  background: #ffffff;
+  box-shadow: 0 0 10px var(--aurora-magenta);
+  animation: wheelDrop 1.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes wheelDrop {
+  0% { transform: translateY(0); opacity: 1; }
+  80% { transform: translateY(15px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+.section-align-left {
+  justify-content: flex-start;
+}
+
+.section-align-right {
+  justify-content: flex-end;
+}
+
+.section-center-low {
+  min-height: 115vh;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 14vh;
+}
+
+.aurora-story-card {
+  max-width: 440px;
+  padding: 2rem 2.2rem;
+  border-radius: 28px;
+  background: linear-gradient(
+    145deg,
+    rgba(24, 9, 48, 0.76) 0%,
+    rgba(42, 11, 68, 0.62) 100%
+  );
+  backdrop-filter: blur(22px);
+  box-shadow:
+    0 24px 64px rgba(5, 2, 14, 0.72),
+    0 0 38px rgba(255, 0, 110, 0.2),
+    inset 0 0 0 1px rgba(244, 114, 182, 0.34);
+  transform: translateY(24px);
+  opacity: 0.92;
+}
+
+.aurora-story-card.compact-card {
+  max-width: 520px;
+  text-align: center;
+}
+
+.chapter-heading {
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+  font-weight: 800;
+  line-height: 1.3;
+  margin-bottom: 0.85rem;
+  background: linear-gradient(95deg, #ffffff 0%, #f9a8d4 65%, #c084fc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: 0 0 24px rgba(255, 0, 110, 0.35);
+}
+
+.chapter-body {
+  font-size: 1.04rem;
+  line-height: 1.8;
+  color: var(--text-soft);
+}
+
+/* ==========================================================================
+   5. CLIMAX: 3D UNFOLDING HOLOGRAPHIC GALACTIC LOVE LETTER VISUALIZATION
+   ========================================================================== */
+.section-letter-climax {
+  min-height: 165vh;
+  justify-content: center;
+  align-items: flex-end;
+  padding-bottom: 10vh;
+}
+
+.letter-stage-3d {
+  position: sticky;
+  bottom: 7vh;
+  width: min(740px, 92vw);
+  perspective: 1500px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(0, 90px, 0) scale(0.72);
+  will-change: transform, opacity;
+}
+
+.letter-stage-3d.is-interactive {
+  pointer-events: auto;
+}
+
+.holographic-letter {
+  position: relative;
+  width: 100%;
+  padding: clamp(2rem, 4.5vw, 3.4rem);
+  border-radius: 32px;
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  background:
+    linear-gradient(150deg, rgba(24, 9, 48, 0.86) 0%, rgba(45, 11, 72, 0.84) 52%, rgba(18, 7, 38, 0.9) 100%);
+  backdrop-filter: blur(28px) saturate(1.4);
+  box-shadow:
+    0 35px 95px rgba(4, 1, 12, 0.88),
+    0 0 55px rgba(255, 0, 110, 0.38),
+    0 0 110px rgba(93, 52, 208, 0.32),
+    inset 0 0 0 1.5px rgba(255, 119, 200, 0.52);
+  overflow: hidden;
+  transition: box-shadow 0.4s ease;
+}
+
+.holographic-letter::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--border-angle, 0deg),
+    #5d34d0,
+    #ff006e,
+    #00f0ff,
+    #ec4899,
+    #a855f7,
+    #5d34d0
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.82;
+  pointer-events: none;
+}
+
+.letter-sheen-overlay {
+  position: absolute;
+  inset: -40%;
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 35%),
+    rgba(255, 190, 235, 0.22) 0%,
+    rgba(0, 240, 255, 0.08) 28%,
+    transparent 62%
+  );
+  pointer-events: none;
+}
+
+.letter-aurora-orb {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  filter: blur(58px);
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.orb-top {
+  top: -110px;
+  right: -70px;
+  background: radial-gradient(circle, var(--aurora-magenta), transparent 70%);
+}
+
+.orb-bottom {
+  bottom: -120px;
+  left: -80px;
+  background: radial-gradient(circle, var(--aurora-violet), transparent 70%);
+}
+
+.letter-inner-3d {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 1.35rem;
+  transform: translateZ(34px);
+}
+
+.letter-crest {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.letter-kicker {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #f9a8d4;
+  text-shadow: 0 0 14px rgba(255, 0, 110, 0.7);
+}
+
+.letter-headline {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4.3vw, 3.35rem);
+  font-weight: 800;
+  line-height: 1.25;
+  background: linear-gradient(95deg, #ffffff 0%, #ffb3df 45%, #ff2a85 82%, #00f0ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(255, 0, 110, 0.55));
+  padding: 0.15rem 0.4rem;
+  border-radius: 12px;
+}
+
+.letter-message {
+  max-width: 590px;
+  font-size: clamp(1rem, 1.25vw, 1.15rem);
+  line-height: 1.9;
+  color: var(--text-bright);
+  text-shadow: 0 2px 14px rgba(9, 4, 20, 0.8);
+  padding: 0.25rem 0.5rem;
+  border-radius: 12px;
+}
+
+.letter-signature-row {
+  margin-top: 0.25rem;
+}
+
+.letter-signature {
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #fbcfe8;
+  text-shadow: 0 0 18px rgba(255, 0, 110, 0.75);
+  padding: 0.15rem 0.5rem;
+  border-radius: 8px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+[contenteditable="true"] {
+  outline: none;
+  background: rgba(255, 0, 110, 0.14);
+  box-shadow: inset 0 0 0 1.5px rgba(0, 240, 255, 0.75);
+}
+
+.letter-controls {
+  margin-top: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.subtle-btn {
+  opacity: 0.86;
+}
+
+/* ==========================================================================
+   6. RESPONSIVE ADAPTATIONS
+   ========================================================================== */
+@media (max-width: 768px) {
+  .floating-hud {
+    padding: 0.9rem 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .brand-title {
+    font-size: 0.82rem;
+  }
+
+  .glass-pill-btn {
+    padding: 0.5rem 0.9rem;
+    font-size: 0.8rem;
+  }
+
+  .scroll-constellation {
+    right: 0.65rem;
+    height: 170px;
+  }
+
+  .story-section {
+    padding: 3rem 1.25rem;
+    justify-content: center !important;
+  }
+
+  .aurora-story-card {
+    max-width: 100%;
+    padding: 1.5rem 1.4rem;
+  }
+
+  .section-letter-climax {
+    min-height: 150vh;
+    padding-bottom: 5vh;
+  }
+
+  .holographic-letter {
+    padding: 1.65rem 1.25rem;
+    border-radius: 24px;
+  }
+}
