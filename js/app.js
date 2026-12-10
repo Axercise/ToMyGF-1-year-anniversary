@@ -3,11 +3,10 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { CelestialGardenScene } from './scene3d.js';
 import { initGalacticVideoStream, initCursorStardust } from './videoStream.js';
-import { CelestialAudio } from './audio.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
-// 1. Initialize 3D WebGL Scene, Live Galactic <video> Stream, Pointer Stardust & Celestial Audio
+// 1. Initialize 3D WebGL Scene, Live Galactic Ambient Canvas & Pointer Stardust
 const webglCanvas = document.getElementById('webgl-canvas');
 const stardustCanvas = document.getElementById('stardust-canvas');
 const galacticVideo = document.getElementById('galactic-video');
@@ -15,13 +14,14 @@ const galacticVideo = document.getElementById('galactic-video');
 const garden = new CelestialGardenScene(webglCanvas);
 const videoController = initGalacticVideoStream(galacticVideo);
 const cursorStardust = initCursorStardust(stardustCanvas);
-const audio = new CelestialAudio();
 
 // Backdrop Fade-Blur Elements
 const plateNebula = document.getElementById('bg-plate-nebula');
 const plateBokeh = document.getElementById('bg-plate-bokeh');
 const railFill = document.getElementById('rail-fill');
 const railDots = Array.from(document.querySelectorAll('.rail-dot'));
+const railTargets = railDots.map((dot) => parseFloat(dot.dataset.target || '0'));
+const railActiveState = railDots.map((_, idx) => idx === 0);
 
 // 3D Love Letter Elements
 const letterStage = document.getElementById('letter-stage-3d');
@@ -51,29 +51,30 @@ const masterTl = gsap.timeline({
     trigger: '#scroll-journey',
     start: 'top top',
     end: 'bottom bottom',
-    scrub: 1.05,
+    scrub: 0.85,
     onUpdate: (self) => {
       const p = self.progress;
       garden.state.scrollProgress = p;
 
-      // Update constellation progress rail
+      // Update constellation progress rail without unnecessary DOM churn
       if (railFill) railFill.style.height = `${(p * 100).toFixed(1)}%`;
-      railDots.forEach((dot) => {
-        const target = parseFloat(dot.dataset.target || '0');
-        dot.classList.toggle('is-active', p >= target - 0.06);
-      });
+      for (let i = 0; i < railDots.length; i++) {
+        const active = p >= railTargets[i] - 0.06;
+        if (active !== railActiveState[i]) {
+          railActiveState[i] = active;
+          railDots[i].classList.toggle('is-active', active);
+        }
+      }
 
-      // Dynamic Fade-Blur Galactic Pink Background Cross-Fade (Rich off-black velvet contrast)
+      // GPU-composited Background Cross-Fade (only opacity & transform — zero per-frame blur re-rasterization!)
       const bokehMix = THREE.MathUtils.smoothstep(p, 0.18, 0.72);
       if (plateNebula) {
         plateNebula.style.opacity = (0.42 - bokehMix * 0.18).toFixed(3);
-        plateNebula.style.filter = `blur(${(14 + bokehMix * 24).toFixed(1)}px) saturate(1.3) brightness(0.75)`;
-        plateNebula.style.transform = `scale(${(1.02 + p * 0.12).toFixed(3)})`;
+        plateNebula.style.transform = `translate3d(0, 0, 0) scale(${(1.02 + p * 0.12).toFixed(3)})`;
       }
       if (plateBokeh) {
         plateBokeh.style.opacity = (0.08 + bokehMix * 0.32).toFixed(3);
-        plateBokeh.style.filter = `blur(${(28 - bokehMix * 10).toFixed(1)}px) saturate(1.35) brightness(0.72)`;
-        plateBokeh.style.transform = `scale(${(1.12 - bokehMix * 0.08).toFixed(3)})`;
+        plateBokeh.style.transform = `translate3d(0, 0, 0) scale(${(1.12 - bokehMix * 0.08).toFixed(3)})`;
       }
       videoController.setIntensity(0.65 + Math.sin(p * Math.PI) * 0.35);
     }
@@ -147,7 +148,43 @@ masterTl.to(
   0.78
 );
 
+// Only animate the letter's iridescent conic border when Chapter 5 is actually visible on screen
+let borderAngle = 0;
+let isLetterVisible = false;
+let borderRafId = null;
+let lastBorderTime = 0;
+
+function spinIridescentBorder(now) {
+  if (!isLetterVisible || document.hidden) {
+    borderRafId = null;
+    return;
+  }
+  if (now - lastBorderTime >= 33) {
+    lastBorderTime = now;
+    borderAngle = (borderAngle + 1.3) % 360;
+    if (holoLetter) {
+      holoLetter.style.setProperty('--border-angle', `${borderAngle.toFixed(1)}deg`);
+    }
+  }
+  borderRafId = requestAnimationFrame(spinIridescentBorder);
+}
+
+function setLetterVisibility(visible) {
+  if (isLetterVisible === visible) return;
+  isLetterVisible = visible;
+  if (visible && !borderRafId) {
+    borderRafId = requestAnimationFrame(spinIridescentBorder);
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && isLetterVisible && !borderRafId) {
+    borderRafId = requestAnimationFrame(spinIridescentBorder);
+  }
+});
+
 // Synchronized 3D Holographic Love Letter DOM Emergence & Unfolding Pose (0.82 -> 0.99)
+let isLetterInteractive = false;
 gsap.fromTo(
   letterStage,
   {
@@ -164,10 +201,16 @@ gsap.fromTo(
       trigger: '.section-letter-climax',
       start: 'top 68%',
       end: 'bottom bottom',
-      scrub: 0.9,
+      scrub: 0.85,
       onUpdate: (self) => {
-        letterStage.classList.toggle('is-interactive', self.progress > 0.35);
-      }
+        const interactive = self.progress > 0.35;
+        if (interactive !== isLetterInteractive) {
+          isLetterInteractive = interactive;
+          letterStage.classList.toggle('is-interactive', interactive);
+        }
+        setLetterVisibility(self.progress > 0.02);
+      },
+      onLeaveBack: () => setLetterVisibility(false)
     }
   }
 );
@@ -188,7 +231,7 @@ gsap.fromTo(
       trigger: '.section-letter-climax',
       start: 'top 68%',
       end: 'bottom bottom',
-      scrub: 0.9
+      scrub: 0.85
     }
   }
 );
@@ -207,47 +250,46 @@ document.querySelectorAll('.aurora-story-card').forEach((card) => {
         trigger: card,
         start: 'top 85%',
         end: 'top 45%',
-        scrub: 0.7
+        scrub: 0.65
       }
     }
   );
 });
 
-// Animate conic border angle continuously for iridescent foil shimmer on the 3D letter
-let borderAngle = 0;
-function spinIridescentBorder() {
-  borderAngle = (borderAngle + 0.65) % 360;
-  if (holoLetter) {
-    holoLetter.style.setProperty('--border-angle', `${borderAngle.toFixed(1)}deg`);
-  }
-  requestAnimationFrame(spinIridescentBorder);
-}
-spinIridescentBorder();
-
 // ============================================================================
 // 3. INTERACTIVE 3D HOLOGRAPHIC LETTER TILT & CONTROLS
 // ============================================================================
 if (holoLetter) {
+  let cachedRect = null;
+  const quickRotX = gsap.quickTo(holoLetter, 'rotateX', { duration: 0.4, ease: 'power2.out' });
+  const quickRotY = gsap.quickTo(holoLetter, 'rotateY', { duration: 0.4, ease: 'power2.out' });
+
+  const invalidateRect = () => {
+    cachedRect = null;
+  };
+  window.addEventListener('resize', invalidateRect, { passive: true });
+  window.addEventListener('scroll', invalidateRect, { passive: true });
+
+  holoLetter.addEventListener('pointerenter', () => {
+    cachedRect = holoLetter.getBoundingClientRect();
+  });
+
   holoLetter.addEventListener('pointermove', (e) => {
-    const rect = holoLetter.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;  // 0..1
-    const ny = (e.clientY - rect.top) / rect.height;  // 0..1
+    const rect = cachedRect || (cachedRect = holoLetter.getBoundingClientRect());
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
     const rotY = (nx - 0.5) * 16;
     const rotX = (0.5 - ny) * 14;
 
     holoLetter.style.setProperty('--glare-x', `${(nx * 100).toFixed(1)}%`);
     holoLetter.style.setProperty('--glare-y', `${(ny * 100).toFixed(1)}%`);
 
-    gsap.to(holoLetter, {
-      rotateX: rotX,
-      rotateY: rotY,
-      duration: 0.45,
-      ease: 'power2.out',
-      overwrite: 'auto'
-    });
+    quickRotX(rotX);
+    quickRotY(rotY);
   });
 
   holoLetter.addEventListener('pointerleave', () => {
+    cachedRect = null;
     gsap.to(holoLetter, {
       rotateX: 0,
       rotateY: 0,
@@ -261,7 +303,6 @@ if (holoLetter) {
 // Constellation Dot Quick-Jump Navigation
 railDots.forEach((dot) => {
   dot.addEventListener('click', () => {
-    stopAutoCinema();
     const targetP = parseFloat(dot.dataset.target || '0');
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     window.scrollTo({ top: targetP * maxScroll, behavior: 'smooth' });
@@ -269,89 +310,8 @@ railDots.forEach((dot) => {
 });
 
 // ============================================================================
-// 4. AUTO-CINEMA ANIMATION VIDEO MODE ("เล่นวิดีโออนิเมชัน")
+// 4. CELEBRATE SUPERNOVA, REPLAY 3D ENVELOPE & INLINE EDIT
 // ============================================================================
-const btnAutoCinema = document.getElementById('btn-auto-cinema');
-const cinemaBtnLabel = document.getElementById('cinema-btn-label');
-let cinemaTween = null;
-
-function stopAutoCinema() {
-  if (cinemaTween) {
-    cinemaTween.kill();
-    cinemaTween = null;
-    btnAutoCinema?.classList.remove('is-active');
-    if (cinemaBtnLabel) cinemaBtnLabel.textContent = 'เล่นวิดีโออนิเมชัน';
-  }
-}
-
-btnAutoCinema?.addEventListener('click', () => {
-  if (cinemaTween) {
-    stopAutoCinema();
-    return;
-  }
-
-  // Start celestial music automatically if not already playing so it feels like a music video!
-  if (!audio.isPlaying) {
-    const on = audio.toggle();
-    updateAudioButton(on);
-  }
-
-  const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-  // If already near bottom, rewind smoothly to start of story first
-  if (window.scrollY > maxScroll * 0.92) {
-    window.scrollTo({ top: 0, behavior: 'instant' });
-  }
-
-  const remainingRatio = 1 - window.scrollY / Math.max(1, maxScroll);
-  const durationSec = Math.max(6, remainingRatio * 22);
-
-  btnAutoCinema.classList.add('is-active');
-  if (cinemaBtnLabel) cinemaBtnLabel.textContent = 'กำลังเล่นอนิเมชัน (คลิกเพื่อหยุด)';
-
-  const scrollProxy = { y: window.scrollY };
-  cinemaTween = gsap.to(scrollProxy, {
-    y: maxScroll,
-    duration: durationSec,
-    ease: 'sine.inOut',
-    onUpdate: () => {
-      window.scrollTo(0, scrollProxy.y);
-    },
-    onComplete: () => {
-      stopAutoCinema();
-      garden.triggerSupernova(new THREE.Vector3(0, 0.3, 2.2), 3.1);
-      audio.playSparkleChime();
-    }
-  });
-});
-
-// Stop auto-cinema immediately if user manually scrolls with wheel or touch
-window.addEventListener('wheel', () => {
-  if (cinemaTween) stopAutoCinema();
-}, { passive: true });
-window.addEventListener('touchstart', () => {
-  if (cinemaTween) stopAutoCinema();
-}, { passive: true });
-
-// ============================================================================
-// 5. AUDIO TOGGLE, CELEBRATE SUPERNOVA, REPLAY 3D ENVELOPE & INLINE EDIT
-// ============================================================================
-const btnAudio = document.getElementById('btn-audio');
-const audioBtnLabel = document.getElementById('audio-btn-label');
-
-function updateAudioButton(playing) {
-  btnAudio?.classList.toggle('is-active', playing);
-  btnAudio?.setAttribute('aria-pressed', String(playing));
-  if (audioBtnLabel) {
-    audioBtnLabel.textContent = playing ? 'กำลังเล่นเพลง' : 'เปิดเสียงเพลง';
-  }
-}
-
-btnAudio?.addEventListener('click', () => {
-  const playing = audio.toggle();
-  updateAudioButton(playing);
-});
-
-// Celebrate Supernova Burst Button
 const btnCelebrate = document.getElementById('btn-celebrate');
 btnCelebrate?.addEventListener('click', (e) => {
   garden.triggerSupernova(new THREE.Vector3(0, 0.25, 2.5), 3.4);
@@ -359,7 +319,6 @@ btnCelebrate?.addEventListener('click', (e) => {
     e.clientX || window.innerWidth * 0.5,
     e.clientY || window.innerHeight * 0.65
   );
-  audio.playSparkleChime();
 
   gsap.fromTo(
     holoLetter,
@@ -371,7 +330,6 @@ btnCelebrate?.addEventListener('click', (e) => {
 // Replay 3D Envelope Zoom & Flap Opening Animation right on screen
 const btnReplayOpen = document.getElementById('btn-replay-open');
 btnReplayOpen?.addEventListener('click', () => {
-  stopAutoCinema();
   garden.sealShattered = false;
 
   const replayTl = gsap.timeline();
@@ -386,8 +344,7 @@ btnReplayOpen?.addEventListener('click', () => {
         y: 0,
         scale: 1,
         duration: 1.15,
-        ease: 'back.out(1.25)',
-        onStart: () => audio.playSparkleChime()
+        ease: 'back.out(1.25)'
       },
       1.05
     );

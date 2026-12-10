@@ -1,12 +1,12 @@
 import * as THREE from 'three';
 
 /**
- * Generates a high-resolution bioluminescent petal diffuse + emissive vein texture.
+ * Generates an optimized bioluminescent petal diffuse + emissive vein texture (512x512).
  * Deep galactic magenta-rose gradient with delicate glowing cyan-violet-pink venation
  * and microscopic stardust speckles along the petal edges.
  */
 export function createPetalTextures() {
-  const size = 1024;
+  const size = 512;
   const colorCanvas = document.createElement('canvas');
   colorCanvas.width = size;
   colorCanvas.height = size;
@@ -52,9 +52,9 @@ export function createPetalTextures() {
   eCtx.fillRect(0, 0, size, size);
 
   // Draw organic branching veins on both diffuse & emissive maps
-  const veinCount = 19;
+  const veinCount = 17;
   for (let i = 0; i < veinCount; i++) {
-    const t = (i / (veinCount - 1)) * 2 - 1; // -1 to 1 across petal width
+    const t = (i / (veinCount - 1)) * 2 - 1;
     const startX = size * 0.5 + t * size * 0.06;
     const startY = size * 0.98;
     const ctrl1X = size * 0.5 + t * size * 0.22;
@@ -64,7 +64,6 @@ export function createPetalTextures() {
     const endX = size * 0.5 + t * size * 0.48;
     const endY = size * (0.04 + Math.abs(t) * 0.16);
 
-    // Draw on emissive
     eCtx.save();
     eCtx.beginPath();
     eCtx.moveTo(startX, startY);
@@ -73,21 +72,18 @@ export function createPetalTextures() {
     eCtx.strokeStyle = isCenter
       ? 'rgba(255, 180, 235, 0.55)'
       : 'rgba(255, 56, 152, 0.34)';
-    eCtx.lineWidth = isCenter ? 3.2 : 1.8;
+    eCtx.lineWidth = isCenter ? 1.8 : 1.0;
     eCtx.shadowColor = '#ff006e';
-    eCtx.shadowBlur = 10;
+    eCtx.shadowBlur = 5;
     eCtx.stroke();
     eCtx.restore();
 
-    // Draw subtle highlight on color map
-    ctx.save();
     ctx.beginPath();
     ctx.moveTo(startX, startY);
     ctx.bezierCurveTo(ctrl1X, ctrl1Y, ctrl2X, ctrl2Y, endX, endY);
     ctx.strokeStyle = 'rgba(255, 220, 245, 0.22)';
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = 0.85;
     ctx.stroke();
-    ctx.restore();
   }
 
   // Microscopic galactic stardust sparkles concentrated near upper half & rims
@@ -97,24 +93,22 @@ export function createPetalTextures() {
     return (seed - 1) / 2147483646;
   };
 
-  for (let s = 0; s < 420; s++) {
+  for (let s = 0; s < 240; s++) {
     const x = rand() * size;
     const y = Math.pow(rand(), 1.35) * size * 0.85;
-    const r = 0.7 + rand() * 2.4;
+    const r = 0.45 + rand() * 1.35;
     const isCyan = rand() > 0.82;
     const col = isCyan
-      ? `rgba(0, 240, 255, ${0.4 + rand() * 0.55})`
-      : `rgba(255, 215, 245, ${0.45 + rand() * 0.55})`;
+      ? `rgba(0, 240, 255, ${0.45 + rand() * 0.5})`
+      : `rgba(255, 215, 245, ${0.5 + rand() * 0.5})`;
 
     eCtx.beginPath();
-    eCtx.arc(x, y, r, 0, Math.PI * 2);
+    eCtx.arc(x, y, r * 1.35, 0, Math.PI * 2);
     eCtx.fillStyle = col;
-    eCtx.shadowColor = isCyan ? '#00f0ff' : '#ff4da6';
-    eCtx.shadowBlur = 8;
     eCtx.fill();
 
     ctx.beginPath();
-    ctx.arc(x, y, r * 0.8, 0, Math.PI * 2);
+    ctx.arc(x, y, r * 0.85, 0, Math.PI * 2);
     ctx.fillStyle = col;
     ctx.fill();
   }
@@ -134,7 +128,7 @@ export function createPetalTextures() {
  * Generates a glowing celestial heart-star emblem texture for the 3D Envelope Seal.
  */
 export function createSealTexture() {
-  const size = 512;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -143,7 +137,7 @@ export function createSealTexture() {
   const cx = size / 2;
   const cy = size / 2;
 
-  const grad = ctx.createRadialGradient(cx, cy, 12, cx, cy, size * 0.48);
+  const grad = ctx.createRadialGradient(cx, cy, 6, cx, cy, size * 0.48);
   grad.addColorStop(0.0, '#fff5fb');
   grad.addColorStop(0.28, '#ff4da6');
   grad.addColorStop(0.68, '#c80064');
@@ -157,23 +151,23 @@ export function createSealTexture() {
 
   // Concentric celestial rings
   ctx.strokeStyle = 'rgba(255, 225, 245, 0.75)';
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.arc(cx, cy, size * 0.39, 0, Math.PI * 2);
   ctx.stroke();
 
   ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.arc(cx, cy, size * 0.34, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Draw glowing 8-point celestial star + heart center
+  // Draw glowing 8-point celestial star center
   ctx.save();
   ctx.translate(cx, cy);
   ctx.fillStyle = '#ffffff';
   ctx.shadowColor = '#ff006e';
-  ctx.shadowBlur = 22;
+  ctx.shadowBlur = 12;
   ctx.beginPath();
   const spikes = 8;
   for (let i = 0; i < spikes * 2; i++) {
@@ -198,7 +192,7 @@ export function createSealTexture() {
  * Generates an iridescent dark galactic foil texture for the 3D Envelope & Letter card.
  */
 export function createEnvelopeFoilTexture() {
-  const size = 512;
+  const size = 256;
   const canvas = document.createElement('canvas');
   canvas.width = size;
   canvas.height = size;
@@ -222,10 +216,10 @@ export function createEnvelopeFoilTexture() {
   ctx.fillRect(0, 0, size, size);
 
   // Fine stardust foil grain
-  for (let i = 0; i < 600; i++) {
+  for (let i = 0; i < 260; i++) {
     const x = Math.random() * size;
     const y = Math.random() * size;
-    const r = 0.5 + Math.random() * 1.3;
+    const r = 0.4 + Math.random() * 0.9;
     ctx.fillStyle = Math.random() > 0.7
       ? `rgba(0, 240, 255, ${0.15 + Math.random() * 0.35})`
       : `rgba(255, 165, 225, ${0.18 + Math.random() * 0.42})`;
@@ -236,8 +230,8 @@ export function createEnvelopeFoilTexture() {
 
   // Luminous border trim
   ctx.strokeStyle = 'rgba(255, 0, 110, 0.55)';
-  ctx.lineWidth = 8;
-  ctx.strokeRect(12, 12, size - 24, size - 24);
+  ctx.lineWidth = 4;
+  ctx.strokeRect(6, 6, size - 12, size - 12);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -247,11 +241,11 @@ export function createEnvelopeFoilTexture() {
 
 /**
  * Generates an ornamental luminous holographic parchment texture for the 3D WebGL letter
- * sheet sliding out of the 3D envelope pocket (no duplicate oversized text behind DOM card).
+ * sheet sliding out of the 3D envelope pocket.
  */
 export function createLetterPreviewTexture() {
-  const w = 1024;
-  const h = 720;
+  const w = 512;
+  const h = 360;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
@@ -270,30 +264,30 @@ export function createLetterPreviewTexture() {
   borderGrad.addColorStop(0.5, '#a855f7');
   borderGrad.addColorStop(1, '#00f0ff');
   ctx.strokeStyle = borderGrad;
-  ctx.lineWidth = 6;
-  ctx.strokeRect(32, 32, w - 64, h - 64);
+  ctx.lineWidth = 3;
+  ctx.strokeRect(16, 16, w - 32, h - 32);
 
   ctx.strokeStyle = 'rgba(255, 160, 225, 0.32)';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(48, 48, w - 96, h - 96);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(24, 24, w - 48, h - 48);
 
   // Soft aurora glow center
-  const orb = ctx.createRadialGradient(w * 0.5, h * 0.42, 16, w * 0.5, h * 0.42, 300);
+  const orb = ctx.createRadialGradient(w * 0.5, h * 0.42, 8, w * 0.5, h * 0.42, 150);
   orb.addColorStop(0, 'rgba(255, 0, 110, 0.38)');
   orb.addColorStop(0.6, 'rgba(93, 52, 208, 0.16)');
   orb.addColorStop(1, 'rgba(15, 5, 30, 0)');
   ctx.fillStyle = orb;
   ctx.fillRect(0, 0, w, h);
 
-  // Glowing star crest + delicate holographic shimmer bars (representing lines of light before DOM card unfolds)
+  // Glowing star crest + delicate holographic shimmer bars
   ctx.save();
-  ctx.translate(w / 2, 165);
+  ctx.translate(w / 2, 82);
   ctx.fillStyle = '#ff85c8';
   ctx.shadowColor = '#ff006e';
-  ctx.shadowBlur = 18;
+  ctx.shadowBlur = 9;
   ctx.beginPath();
   for (let i = 0; i < 10; i++) {
-    const rad = i % 2 === 0 ? 34 : 14;
+    const rad = i % 2 === 0 ? 17 : 7;
     const a = (i * Math.PI) / 5 - Math.PI / 2;
     if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
     else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
@@ -302,16 +296,16 @@ export function createLetterPreviewTexture() {
   ctx.fill();
   ctx.restore();
 
-  const barWidths = [460, 620, 560, 490, 260];
+  const barWidths = [230, 310, 280, 245, 130];
   barWidths.forEach((bw, idx) => {
-    const y = 275 + idx * 62;
+    const y = 138 + idx * 31;
     const g = ctx.createLinearGradient(w / 2 - bw / 2, y, w / 2 + bw / 2, y);
     g.addColorStop(0, 'rgba(255, 0, 110, 0.08)');
     g.addColorStop(0.5, idx === 0 ? 'rgba(255, 165, 225, 0.55)' : 'rgba(236, 72, 153, 0.28)');
     g.addColorStop(1, 'rgba(0, 240, 255, 0.08)');
     ctx.fillStyle = g;
     ctx.beginPath();
-    ctx.roundRect(w / 2 - bw / 2, y, bw, idx === 0 ? 22 : 12, 8);
+    ctx.roundRect(w / 2 - bw / 2, y, bw, idx === 0 ? 11 : 6, 4);
     ctx.fill();
   });
 

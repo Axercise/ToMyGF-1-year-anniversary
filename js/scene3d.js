@@ -11,20 +11,24 @@ import {
 } from './textures.js';
 
 /**
- * Builds a high-subdivision organic 3D sculpted petal mesh hinged at (0, 0, 0).
+ * Builds an organic 3D sculpted petal mesh hinged at (0, 0, 0) with configurable LOD subdivisions.
  * Features natural cup curvature, teardropped rose-lotus silhouette, delicate outer-lip curl,
  * and subtle organic margin undulations.
  */
-function createSculptedPetalGeometry(length = 1.6, width = 0.92, curl = 0.55, cup = 0.32) {
-  const segU = 22;
-  const segV = 30;
+function createSculptedPetalGeometry(
+  length = 1.6,
+  width = 0.92,
+  curl = 0.55,
+  cup = 0.32,
+  segU = 14,
+  segV = 20
+) {
   const positions = [];
   const uvs = [];
   const indices = [];
 
   for (let iv = 0; iv <= segV; iv++) {
     const v = iv / segV; // 0 (base claw) -> 1 (tip)
-    // Lush heart/rose petal width profile
     const profile = Math.pow(Math.sin(Math.pow(v, 0.68) * Math.PI), 0.78) * (0.32 + 0.85 * Math.sin(v * Math.PI * 0.82));
     const halfW = width * profile * 0.5;
 
@@ -33,11 +37,9 @@ function createSculptedPetalGeometry(length = 1.6, width = 0.92, curl = 0.55, cu
       const u = uNorm * 2 - 1; // -1 .. +1 across width
 
       const x = u * halfW;
-      // Slight gentle heart notch/arch at very tip
       const tipWave = Math.sin(u * Math.PI * 2.0) * 0.035 * Math.pow(v, 2.2);
       const y = v * length + tipWave;
 
-      // Transverse cupping + longitudinal S-arch + delicate outward tip curl
       const cupZ = -cup * (1.0 - u * u) * Math.sin(v * Math.PI);
       const archZ = Math.sin(v * Math.PI * 0.85) * 0.18;
       const tipCurlZ = curl * Math.pow(Math.max(0, v - 0.52) / 0.48, 2.15);
@@ -80,14 +82,14 @@ export class CelestialGardenScene {
     // Normalized scroll-driven state (interpolated smoothly by GSAP + internal damping)
     this.state = {
       scrollProgress: 0,
-      bloomProgress: 0.08,     // 0: tight shimmering bud -> 1: grand full bloom
-      flowerScale: 0.52,       // expands majestically while staying cleanly framed
-      sproutProgress: 0,       // 0 -> 1: 6 helical tendrils + mini-buds sprout outward
-      spinTurns: 0,            // scroll-linked 3D orbital rotation
-      flowerLiftY: -0.35,      // sits gracefully below hero title at top, rises later
+      bloomProgress: 0.08,
+      flowerScale: 0.52,
+      sproutProgress: 0,
+      spinTurns: 0,
+      flowerLiftY: -0.35,
       flowerPushZ: 0,
-      envelopeProgress: 0,     // 0 -> 1: envelope emerges & zooms toward camera
-      envelopeOpen: 0,         // 0 -> 1: seal shatters, flap hinges open, letter slides out
+      envelopeProgress: 0,
+      envelopeOpen: 0,
       cameraZ: 7.2,
       cameraY: 0.45,
       bloomStrength: 0.52
@@ -95,7 +97,7 @@ export class CelestialGardenScene {
 
     this.pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
     this.sealShattered = false;
-    this.supernovaParticles = [];
+    this._worldPosTmp = new THREE.Vector3();
 
     this.initRenderer();
     this.initSceneAndLights();
@@ -109,13 +111,14 @@ export class CelestialGardenScene {
   }
 
   initRenderer() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.renderer = new THREE.WebGLRenderer({
       canvas: this.canvas,
-      antialias: true,
+      antialias: dpr <= 1.25,
       alpha: true,
       powerPreference: 'high-performance'
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(this.width, this.height);
     this.renderer.setClearColor(0x000000, 0);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -125,24 +128,29 @@ export class CelestialGardenScene {
     this.camera = new THREE.PerspectiveCamera(42, this.width / this.height, 0.1, 140);
     this.camera.position.set(0, 0.45, 7.2);
 
-    // Post-processing with transparent-alpha preservation so DOM fade-blur galaxy & <video> shine behind!
-    const rt = new THREE.WebGLRenderTarget(this.width, this.height, {
-      type: THREE.HalfFloatType,
-      format: THREE.RGBAFormat
-    });
+    // Post-processing with transparent-alpha preservation & half-resolution bloom for high FPS
+    const rt = new THREE.WebGLRenderTarget(
+      Math.floor(this.width * dpr),
+      Math.floor(this.height * dpr),
+      {
+        type: THREE.HalfFloatType,
+        format: THREE.RGBAFormat
+      }
+    );
     this.composer = new EffectComposer(this.renderer, rt);
+    this.composer.setPixelRatio(dpr);
+    this.composer.setSize(this.width, this.height);
 
     this.renderPass = new RenderPass(this.scene, this.camera);
     this.renderPass.clearAlpha = 0;
     this.composer.addPass(this.renderPass);
 
     this.bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(this.width, this.height),
-      0.52, // tasteful neon glow without blowing out petal shading
-      0.42, // radius
-      0.68  // threshold — only bright emissive veins, stamens, stars & rims bloom!
+      new THREE.Vector2(Math.max(1, Math.floor(this.width * 0.5)), Math.max(1, Math.floor(this.height * 0.5))),
+      0.52,
+      0.42,
+      0.68
     );
-    // Preserve exact scene alpha while adding luminous HDR bloom RGB over transparent canvas
     const copyMat = this.bloomPass.copyMaterial || this.bloomPass.materialCopy;
     if (copyMat) {
       copyMat.blending = THREE.CustomBlending;
@@ -160,22 +168,22 @@ export class CelestialGardenScene {
   }
 
   initSceneAndLights() {
-    const ambient = new THREE.AmbientLight(0x281042, 0.95);
+    const ambient = new THREE.AmbientLight(0x281042, 1.0);
     this.scene.add(ambient);
 
-    const hemi = new THREE.HemisphereLight(0xff66b8, 0x0d041c, 0.9);
+    const hemi = new THREE.HemisphereLight(0xff66b8, 0x0d041c, 0.95);
     this.scene.add(hemi);
 
-    // Orbiting Aurora Maximalism lights (Magenta, Electric Violet, Celestial Cyan, Warm Rose)
-    this.keyLight = new THREE.PointLight(0xff2a85, 9.5, 22, 1.5);
+    // Streamlined lighting rig: 3 active PointLights + 1 cheap DirectionalLight for cyan rim
+    this.keyLight = new THREE.PointLight(0xff2a85, 9.8, 22, 1.5);
     this.keyLight.position.set(3.2, 3.8, 4.2);
     this.scene.add(this.keyLight);
 
-    this.violetLight = new THREE.PointLight(0xa855f7, 8.5, 22, 1.5);
+    this.violetLight = new THREE.PointLight(0xa855f7, 8.8, 22, 1.5);
     this.violetLight.position.set(-3.8, 2.0, 3.2);
     this.scene.add(this.violetLight);
 
-    this.cyanRimLight = new THREE.PointLight(0x00f0ff, 6.5, 20, 1.6);
+    this.cyanRimLight = new THREE.DirectionalLight(0x00f0ff, 1.45);
     this.cyanRimLight.position.set(0.0, -2.5, -3.5);
     this.scene.add(this.cyanRimLight);
 
@@ -185,7 +193,7 @@ export class CelestialGardenScene {
   }
 
   buildGalacticStarfield() {
-    const count = 2400;
+    const count = 1650;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
@@ -204,7 +212,6 @@ export class CelestialGardenScene {
     for (let i = 0; i < count; i++) {
       const i3 = i * 3;
       if (i < count * 0.72) {
-        // 3-arm Galactic Spiral Nebula in deep background space (z: -4 to -26)
         const arm = i % 3;
         const radius = 2.2 + Math.pow(Math.random(), 0.85) * 20.0;
         const spinAngle = radius * 0.58;
@@ -219,7 +226,6 @@ export class CelestialGardenScene {
         positions[i3 + 1] = ry + Math.sin(radius * 0.3) * 0.6;
         positions[i3 + 2] = Math.sin(branchAngle + spinAngle) * radius * 0.55 + rz - 9.5;
       } else {
-        // Delicate distant stardust halo (kept behind foreground camera plane so no giant blobs)
         const r = 4.5 + Math.random() * 16.0;
         const theta = Math.random() * Math.PI * 2;
         const phi = Math.acos(2 * Math.random() - 1);
@@ -228,12 +234,12 @@ export class CelestialGardenScene {
         positions[i3 + 2] = -Math.abs(r * Math.cos(phi)) - 2.5;
       }
 
-      const col = palette[Math.floor(Math.random() * palette.length)];
+      const col = palette[(Math.random() * palette.length) | 0];
       colors[i3] = col.r;
       colors[i3 + 1] = col.g;
       colors[i3 + 2] = col.b;
 
-      sizes[i] = 0.8 + Math.pow(Math.random(), 3.0) * 2.8;
+      sizes[i] = 0.9 + Math.pow(Math.random(), 2.8) * 2.9;
       phases[i] = Math.random() * Math.PI * 2;
     }
 
@@ -276,7 +282,6 @@ export class CelestialGardenScene {
           float d = length(uv);
           if (d > 0.5) discard;
 
-          // Crisp pinpoint star core + delicate 4-point sparkle
           float core = exp(-d * 13.0);
           float crossFlare = exp(-abs(uv.x) * 32.0) * exp(-abs(uv.y) * 7.0)
                            + exp(-abs(uv.y) * 32.0) * exp(-abs(uv.x) * 7.0);
@@ -302,22 +307,21 @@ export class CelestialGardenScene {
     const petalTex = createPetalTextures();
     this.sharedPetalTex = petalTex;
 
-    const microGeo = createSculptedPetalGeometry(0.24, 0.16, 0.25, 0.12);
-    const microMat = new THREE.MeshPhysicalMaterial({
+    // Low-poly LOD (5x7 = 70 tris instead of 1,320) & Standard material for tiny floating micro-petals
+    const microGeo = createSculptedPetalGeometry(0.24, 0.16, 0.25, 0.12, 5, 7);
+    const microMat = new THREE.MeshStandardMaterial({
       map: petalTex.map,
       emissiveMap: petalTex.emissiveMap,
       emissive: new THREE.Color('#ff2a85'),
-      emissiveIntensity: 0.75,
+      emissiveIntensity: 0.82,
       roughness: 0.28,
-      metalness: 0.1,
-      iridescence: 0.9,
-      clearcoat: 0.8,
+      metalness: 0.12,
       side: THREE.DoubleSide,
       transparent: true,
       opacity: 0.88
     });
 
-    const count = 170;
+    const count = 100;
     this.microPetalsMesh = new THREE.InstancedMesh(microGeo, microMat, count);
     this.microPetalData = [];
     const dummy = new THREE.Object3D();
@@ -334,7 +338,7 @@ export class CelestialGardenScene {
         vry: (Math.random() - 0.5) * 1.1,
         vy: 0.12 + Math.random() * 0.28,
         swayPhase: Math.random() * Math.PI * 2,
-        scale: 0.45 + Math.random() * 1.15
+        scale: 0.48 + Math.random() * 1.15
       };
       this.microPetalData.push(data);
       dummy.position.set(data.x, data.y, data.z);
@@ -356,24 +360,20 @@ export class CelestialGardenScene {
 
     const { map, emissiveMap } = this.sharedPetalTex;
 
+    // Streamlined Physical material: keeps glossy clearcoat & bioluminescent veins without triple-BRDF shader bloat
     this.petalMaterial = new THREE.MeshPhysicalMaterial({
       map,
       emissiveMap,
       emissive: new THREE.Color('#ff1e80'),
-      emissiveIntensity: 0.34,
-      roughness: 0.28,
-      metalness: 0.08,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.16,
-      iridescence: 1.0,
-      iridescenceIOR: 1.42,
-      sheen: 1.0,
-      sheenRoughness: 0.35,
-      sheenColor: new THREE.Color('#ff66b8'),
+      emissiveIntensity: 0.4,
+      roughness: 0.24,
+      metalness: 0.1,
+      clearcoat: 0.75,
+      clearcoatRoughness: 0.18,
       side: THREE.DoubleSide
     });
 
-    // Build 4 concentric Fibonacci/whorl layers of sculpted 3D petals (40 petals total)
+    // Build 4 concentric Fibonacci/whorl layers of sculpted 3D petals (40 petals total, 14x20 smooth LOD)
     this.petalPivots = [];
     const whorls = [
       { count: 7,  radius: 0.08, y: 0.08, len: 1.05, wid: 0.62, curl: 0.32, cup: 0.36, closedAngle: -0.08, openAngle: 0.38, delay: 0.36 },
@@ -383,7 +383,7 @@ export class CelestialGardenScene {
     ];
 
     whorls.forEach((w, wIdx) => {
-      const geo = createSculptedPetalGeometry(w.len, w.wid, w.curl, w.cup);
+      const geo = createSculptedPetalGeometry(w.len, w.wid, w.curl, w.cup, 14, 20);
       for (let i = 0; i < w.count; i++) {
         const angle = (i / w.count) * Math.PI * 2 + wIdx * 0.48;
         const holder = new THREE.Group();
@@ -409,7 +409,7 @@ export class CelestialGardenScene {
     });
 
     // Luminous Stamen Crown & Glowing Nectar Heart inside the Blossom
-    const heartGeo = new THREE.SphereGeometry(0.24, 24, 24);
+    const heartGeo = new THREE.SphereGeometry(0.24, 18, 18);
     const heartMat = new THREE.MeshStandardMaterial({
       color: '#fff0fb',
       emissive: '#ff007f',
@@ -421,7 +421,7 @@ export class CelestialGardenScene {
     this.flowerSpinGroup.add(this.heartOrb);
 
     this.stamens = [];
-    const tipGeo = new THREE.SphereGeometry(0.036, 12, 12);
+    const tipGeo = new THREE.SphereGeometry(0.036, 8, 8);
     const tipMat = new THREE.MeshStandardMaterial({
       color: '#ffffff',
       emissive: '#00f0ff',
@@ -432,9 +432,14 @@ export class CelestialGardenScene {
       emissive: '#ff4da6',
       emissiveIntensity: 2.5
     });
+    const sharedFilMat = new THREE.MeshStandardMaterial({
+      color: '#ff9ed8',
+      emissive: '#a855f7',
+      emissiveIntensity: 1.2
+    });
 
-    for (let s = 0; s < 26; s++) {
-      const sAngle = (s / 26) * Math.PI * 2;
+    for (let s = 0; s < 24; s++) {
+      const sAngle = (s / 24) * Math.PI * 2;
       const ringR = 0.12 + (s % 2) * 0.09;
       const h = 0.46 + (s % 3) * 0.14;
 
@@ -443,13 +448,8 @@ export class CelestialGardenScene {
         new THREE.Vector3(Math.cos(sAngle) * ringR * 0.7, 0.12 + h * 0.55, Math.sin(sAngle) * ringR * 0.7),
         new THREE.Vector3(Math.cos(sAngle) * ringR * 1.5, 0.12 + h, Math.sin(sAngle) * ringR * 1.5)
       ]);
-      const filGeo = new THREE.TubeGeometry(curve, 12, 0.01, 6, false);
-      const filMat = new THREE.MeshStandardMaterial({
-        color: '#ff9ed8',
-        emissive: '#a855f7',
-        emissiveIntensity: 1.2
-      });
-      const filMesh = new THREE.Mesh(filGeo, filMat);
+      const filGeo = new THREE.TubeGeometry(curve, 8, 0.01, 5, false);
+      const filMesh = new THREE.Mesh(filGeo, sharedFilMat);
 
       const tip = new THREE.Mesh(tipGeo, s % 3 === 0 ? tipMat : tipMatPink);
       tip.position.copy(curve.getPoint(1));
@@ -468,28 +468,26 @@ export class CelestialGardenScene {
       new THREE.Vector3(0.06, -3.4, 0.08),
       new THREE.Vector3(0.0, -4.8, 0.0)
     ]);
-    const stemGeo = new THREE.TubeGeometry(stemCurve, 44, 0.075, 14, false);
-    const stemMat = new THREE.MeshPhysicalMaterial({
+    const stemGeo = new THREE.TubeGeometry(stemCurve, 32, 0.075, 10, false);
+    const stemMat = new THREE.MeshStandardMaterial({
       color: '#2a1048',
       emissive: '#7b2cbf',
-      emissiveIntensity: 0.55,
-      roughness: 0.3,
-      clearcoat: 0.9,
-      iridescence: 0.7
+      emissiveIntensity: 0.6,
+      roughness: 0.25,
+      metalness: 0.22
     });
     this.mainStem = new THREE.Mesh(stemGeo, stemMat);
     this.flowerSpinGroup.add(this.mainStem);
 
-    // 4 Crystalline Bioluminescent Stem Leaves (unfurl during growth/sprouting)
+    // 4 Crystalline Bioluminescent Stem Leaves
     this.stemLeaves = [];
-    const leafGeo = createSculptedPetalGeometry(0.95, 0.44, 0.38, 0.18);
-    const leafMat = new THREE.MeshPhysicalMaterial({
+    const leafGeo = createSculptedPetalGeometry(0.95, 0.44, 0.38, 0.18, 8, 12);
+    const leafMat = new THREE.MeshStandardMaterial({
       color: '#3b1566',
       emissive: '#c026d3',
-      emissiveIntensity: 0.65,
-      iridescence: 1.0,
-      clearcoat: 1.0,
+      emissiveIntensity: 0.7,
       roughness: 0.22,
+      metalness: 0.25,
       side: THREE.DoubleSide
     });
 
@@ -504,16 +502,40 @@ export class CelestialGardenScene {
       leafMesh.rotation.x = 1.05;
       leafHolder.add(leafMesh);
       leafHolder.scale.setScalar(0.001);
+      leafHolder.visible = false;
       this.flowerSpinGroup.add(leafHolder);
       this.stemLeaves.push({ holder: leafHolder, mesh: leafMesh, delay: l * 0.1 });
     }
 
     // =========================================================================
     // 3D SPROUTING SYSTEM ("การแตกหน่อ"):
-    // 6 Helical Bioluminescent Tendril Branches + 6 Multi-Petal Secondary Buds!
+    // 6 Helical Bioluminescent Tendril Branches + 6 Multi-Petal Secondary Buds
     // =========================================================================
     this.sprouts = [];
-    const miniPetalGeo = createSculptedPetalGeometry(0.46, 0.28, 0.36, 0.22);
+    const miniPetalGeo = createSculptedPetalGeometry(0.46, 0.28, 0.36, 0.22, 8, 12);
+    const miniCoreGeo = new THREE.SphereGeometry(0.075, 10, 10);
+    const branchMatPink = new THREE.MeshStandardMaterial({
+      color: '#ff66c4',
+      emissive: '#ff006e',
+      emissiveIntensity: 1.35,
+      roughness: 0.25
+    });
+    const branchMatCyan = new THREE.MeshStandardMaterial({
+      color: '#ff66c4',
+      emissive: '#00f0ff',
+      emissiveIntensity: 1.35,
+      roughness: 0.25
+    });
+    const coreMatCyan = new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      emissive: '#00f0ff',
+      emissiveIntensity: 2.8
+    });
+    const coreMatPink = new THREE.MeshStandardMaterial({
+      color: '#ffffff',
+      emissive: '#ff2a85',
+      emissiveIntensity: 2.8
+    });
 
     for (let b = 0; b < 6; b++) {
       const baseAngle = (b / 6) * Math.PI * 2;
@@ -539,23 +561,16 @@ export class CelestialGardenScene {
         )
       ]);
 
-      const branchGeo = new THREE.TubeGeometry(branchCurve, 36, 0.026, 10, false);
+      const branchGeo = new THREE.TubeGeometry(branchCurve, 24, 0.026, 8, false);
       const totalIndices = branchGeo.index ? branchGeo.index.count : branchGeo.attributes.position.count;
       branchGeo.setDrawRange(0, 0);
 
-      const branchMat = new THREE.MeshStandardMaterial({
-        color: '#ff66c4',
-        emissive: b % 2 === 0 ? '#ff006e' : '#00f0ff',
-        emissiveIntensity: 1.35,
-        roughness: 0.25
-      });
-      const branchMesh = new THREE.Mesh(branchGeo, branchMat);
+      const branchMesh = new THREE.Mesh(branchGeo, b % 2 === 0 ? branchMatPink : branchMatCyan);
+      branchMesh.visible = false;
       this.flowerSpinGroup.add(branchMesh);
 
-      // Secondary Mini-Blossom at the tip of the sprouting tendril
       const budGroup = new THREE.Group();
       budGroup.position.copy(branchCurve.getPoint(1));
-      // Tilt mini-blossom outward & upward gracefully
       budGroup.lookAt(
         budGroup.position.x * 1.6,
         budGroup.position.y + 1.4,
@@ -576,18 +591,12 @@ export class CelestialGardenScene {
         miniPetals.push(p);
       }
 
-      const miniCore = new THREE.Mesh(
-        new THREE.SphereGeometry(0.075, 12, 12),
-        new THREE.MeshStandardMaterial({
-          color: '#ffffff',
-          emissive: b % 2 === 0 ? '#00f0ff' : '#ff2a85',
-          emissiveIntensity: 2.8
-        })
-      );
+      const miniCore = new THREE.Mesh(miniCoreGeo, b % 2 === 0 ? coreMatCyan : coreMatPink);
       miniCore.position.y = 0.08;
       budGroup.add(miniCore);
 
       budGroup.scale.setScalar(0.0001);
+      budGroup.visible = false;
       this.flowerSpinGroup.add(budGroup);
 
       this.sprouts.push({
@@ -612,27 +621,23 @@ export class CelestialGardenScene {
     const H = 2.15;
     const foilTex = createEnvelopeFoilTexture();
 
-    const bodyMat = new THREE.MeshPhysicalMaterial({
+    const bodyMat = new THREE.MeshStandardMaterial({
       map: foilTex,
       color: '#220c3d',
       emissive: '#3c0e63',
-      emissiveIntensity: 0.45,
-      roughness: 0.26,
-      metalness: 0.38,
-      iridescence: 1.0,
-      clearcoat: 1.0,
+      emissiveIntensity: 0.48,
+      roughness: 0.24,
+      metalness: 0.4,
       side: THREE.DoubleSide
     });
 
-    const pocketMat = new THREE.MeshPhysicalMaterial({
+    const pocketMat = new THREE.MeshStandardMaterial({
       map: foilTex,
       color: '#2d104f',
       emissive: '#661478',
-      emissiveIntensity: 0.48,
-      roughness: 0.24,
-      metalness: 0.42,
-      iridescence: 1.0,
-      clearcoat: 1.0,
+      emissiveIntensity: 0.52,
+      roughness: 0.22,
+      metalness: 0.44,
       side: THREE.DoubleSide
     });
 
@@ -650,16 +655,15 @@ export class CelestialGardenScene {
     const backEdges = new THREE.LineSegments(new THREE.EdgesGeometry(backGeo), rimLineMat);
     this.envelopeRoot.add(backEdges);
 
-    // 2. Inner 3D Luminous Letter Card (tucked inside pocket at z = +0.024)
+    // 2. Inner 3D Luminous Letter Card
     const letterTex = createLetterPreviewTexture();
     const letterGeo = new THREE.PlaneGeometry(W * 0.88, H * 0.84);
-    this.letter3DMat = new THREE.MeshPhysicalMaterial({
+    this.letter3DMat = new THREE.MeshStandardMaterial({
       map: letterTex,
       emissiveMap: letterTex,
       emissive: new THREE.Color('#ffffff'),
-      emissiveIntensity: 0.65,
+      emissiveIntensity: 0.68,
       roughness: 0.2,
-      clearcoat: 1.0,
       transparent: true,
       opacity: 1.0,
       side: THREE.DoubleSide
@@ -668,7 +672,7 @@ export class CelestialGardenScene {
     this.letter3DMesh.position.set(0, 0, 0.024);
     this.envelopeRoot.add(this.letter3DMesh);
 
-    // 3. Left & Right Pocket Fold Triangles (z = +0.042)
+    // 3. Left & Right Pocket Fold Triangles
     const makeTriMesh = (pts, zPos, mat) => {
       const shape = new THREE.Shape();
       shape.moveTo(pts[0][0], pts[0][1]);
@@ -676,7 +680,6 @@ export class CelestialGardenScene {
       shape.lineTo(pts[2][0], pts[2][1]);
       shape.closePath();
       const g = new THREE.ShapeGeometry(shape);
-      // Normalize UVs 0..1
       const pos = g.attributes.position;
       const uvs = new Float32Array(pos.count * 2);
       for (let i = 0; i < pos.count; i++) {
@@ -693,24 +696,12 @@ export class CelestialGardenScene {
       return grp;
     };
 
-    const leftFold = makeTriMesh(
-      [[-W / 2, H / 2], [-W / 2, -H / 2], [0, -0.05]],
-      0.042,
-      pocketMat
-    );
-    const rightFold = makeTriMesh(
-      [[W / 2, H / 2], [W / 2, -H / 2], [0, -0.05]],
-      0.045,
-      pocketMat
-    );
-    const bottomFold = makeTriMesh(
-      [[-W / 2, -H / 2], [W / 2, -H / 2], [0, H * 0.12]],
-      0.052,
-      bodyMat
-    );
+    const leftFold = makeTriMesh([[-W / 2, H / 2], [-W / 2, -H / 2], [0, -0.05]], 0.042, pocketMat);
+    const rightFold = makeTriMesh([[W / 2, H / 2], [W / 2, -H / 2], [0, -0.05]], 0.045, pocketMat);
+    const bottomFold = makeTriMesh([[-W / 2, -H / 2], [W / 2, -H / 2], [0, H * 0.12]], 0.052, bodyMat);
     this.envelopeRoot.add(leftFold, rightFold, bottomFold);
 
-    // 4. Hinged Top 3D Flap (pivoted along top fold y = +H/2, z = +0.058)
+    // 4. Hinged Top 3D Flap
     this.flapPivot = new THREE.Group();
     this.flapPivot.position.set(0, H / 2, 0.058);
     this.envelopeRoot.add(this.flapPivot);
@@ -730,15 +721,13 @@ export class CelestialGardenScene {
     }
     flapGeo.setAttribute('uv', new THREE.BufferAttribute(fUvs, 2));
 
-    const flapMat = new THREE.MeshPhysicalMaterial({
+    const flapMat = new THREE.MeshStandardMaterial({
       map: foilTex,
       color: '#34115c',
       emissive: '#831843',
-      emissiveIntensity: 0.55,
+      emissiveIntensity: 0.58,
       roughness: 0.22,
       metalness: 0.45,
-      iridescence: 1.0,
-      clearcoat: 1.0,
       side: THREE.DoubleSide
     });
     const flapMesh = new THREE.Mesh(flapGeo, flapMat);
@@ -746,34 +735,36 @@ export class CelestialGardenScene {
     flapEdge.position.z = 0.002;
     this.flapPivot.add(flapMesh, flapEdge);
 
-    // 5. Glowing Celestial Wax/Crystal Star Seal at tip of top flap
+    // 5. Glowing Celestial Wax/Crystal Star Seal
     const sealTex = createSealTexture();
-    const sealGeo = new THREE.CylinderGeometry(0.24, 0.26, 0.045, 32);
+    const sealGeo = new THREE.CylinderGeometry(0.24, 0.26, 0.045, 24);
     sealGeo.rotateX(Math.PI / 2);
-    this.sealMat = new THREE.MeshPhysicalMaterial({
+    this.sealMat = new THREE.MeshStandardMaterial({
       map: sealTex,
       emissiveMap: sealTex,
       emissive: new THREE.Color('#ff2a85'),
-      emissiveIntensity: 1.4,
+      emissiveIntensity: 1.45,
       roughness: 0.18,
-      clearcoat: 1.0
+      metalness: 0.2
     });
     this.sealMesh = new THREE.Mesh(sealGeo, this.sealMat);
     this.sealMesh.position.set(0, -H * 0.53, 0.025);
     this.flapPivot.add(this.sealMesh);
 
-    // Halo light attached to envelope
+    // Halo light attached to envelope (hidden when envelope is offscreen so Three.js skips shader evaluation)
     this.envelopeLight = new THREE.PointLight(0xff2a85, 0, 8, 1.5);
     this.envelopeLight.position.set(0, 0.2, 1.4);
+    this.envelopeLight.visible = false;
     this.envelopeRoot.add(this.envelopeLight);
   }
 
   buildSupernovaPool() {
-    const count = 220;
+    const count = 180;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     this.burstVelocities = [];
     this.burstLives = new Float32Array(count);
+    this.burstActive = false;
 
     const cols = [
       new THREE.Color('#ff006e'),
@@ -809,6 +800,7 @@ export class CelestialGardenScene {
     });
 
     this.burstPoints = new THREE.Points(geo, mat);
+    this.burstPoints.visible = false;
     this.scene.add(this.burstPoints);
   }
 
@@ -830,26 +822,36 @@ export class CelestialGardenScene {
       this.burstLives[i] = 1.0;
     }
     posAttr.needsUpdate = true;
+    this.burstActive = true;
+    this.burstPoints.visible = true;
   }
 
   bindEvents() {
     window.addEventListener('resize', () => {
       this.width = window.innerWidth;
       this.height = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       this.camera.aspect = this.width / this.height;
       this.camera.updateProjectionMatrix();
+      this.renderer.setPixelRatio(dpr);
       this.renderer.setSize(this.width, this.height);
+      this.composer.setPixelRatio(dpr);
       this.composer.setSize(this.width, this.height);
-    });
+      this.bloomPass.resolution.set(
+        Math.max(1, Math.floor(this.width * 0.5)),
+        Math.max(1, Math.floor(this.height * 0.5))
+      );
+    }, { passive: true });
 
     window.addEventListener('pointermove', (e) => {
       this.pointer.targetX = (e.clientX / this.width) * 2 - 1;
       this.pointer.targetY = -((e.clientY / this.height) * 2 - 1);
-    });
+    }, { passive: true });
   }
 
   animate() {
     requestAnimationFrame(() => this.animate());
+    if (document.hidden) return;
 
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const elapsed = this.clock.getElapsedTime();
@@ -860,13 +862,15 @@ export class CelestialGardenScene {
 
     // 1. Update Galactic Starfield Shader & Slow Cosmic Rotation
     this.galaxyMaterial.uniforms.uTime.value = elapsed;
-    this.galaxyMaterial.uniforms.uSparkleBoost.value = 1.0 + this.state.bloomProgress * 0.38;
+    this.galaxyMaterial.uniforms.uSparkleBoost.value = 1.05 + this.state.bloomProgress * 0.38;
     this.galaxyPoints.rotation.y = elapsed * 0.032 + this.state.scrollProgress * 0.85;
 
     // 2. Update Floating 3D Micro-Petals
+    const microScaleBase = 0.65 + 0.55 * this.state.bloomProgress;
+    const microSpeedMult = 1.0 + this.state.sproutProgress * 0.8;
     for (let i = 0; i < this.microPetalData.length; i++) {
       const d = this.microPetalData[i];
-      d.y += d.vy * dt * (1.0 + this.state.sproutProgress * 0.8);
+      d.y += d.vy * dt * microSpeedMult;
       if (d.y > 6.5) d.y = -6.5;
       d.rx += d.vrx * dt;
       d.ry += d.vry * dt;
@@ -874,7 +878,7 @@ export class CelestialGardenScene {
 
       this._dummy.position.set(d.x + swayX, d.y, d.z);
       this._dummy.rotation.set(d.rx, d.ry, d.rz);
-      this._dummy.scale.setScalar(d.scale * (0.65 + 0.55 * this.state.bloomProgress));
+      this._dummy.scale.setScalar(d.scale * microScaleBase);
       this._dummy.updateMatrix();
       this.microPetalsMesh.setMatrixAt(i, this._dummy.matrix);
     }
@@ -895,37 +899,59 @@ export class CelestialGardenScene {
     this.heartOrb.scale.setScalar((0.55 + bloom * 0.55) * heartPulse);
     this.coreGlowLight.intensity = 5.0 + bloom * 8.0;
 
+    const sScale = THREE.MathUtils.smoothstep(bloom, 0.25, 0.9);
+    const stamensVisible = sScale > 0.015;
     for (let s = 0; s < this.stamens.length; s++) {
       const st = this.stamens[s];
-      const sScale = THREE.MathUtils.smoothstep(bloom, 0.25, 0.9);
-      st.group.scale.setScalar(Math.max(0.01, sScale));
-      st.group.rotation.z = Math.sin(elapsed * 1.8 + st.phase) * 0.05;
+      st.group.visible = stamensVisible;
+      if (stamensVisible) {
+        st.group.scale.setScalar(sScale);
+        st.group.rotation.z = Math.sin(elapsed * 1.8 + st.phase) * 0.05;
+      }
     }
 
     // Stem leaves unfurl across bloom -> sprout transition
     const leafDrive = THREE.MathUtils.clamp(bloom * 0.55 + this.state.sproutProgress * 0.75, 0, 1);
-    for (const lf of this.stemLeaves) {
+    for (let i = 0; i < this.stemLeaves.length; i++) {
+      const lf = this.stemLeaves[i];
       const lp = THREE.MathUtils.clamp((leafDrive - lf.delay) / 0.7, 0, 1);
-      lf.holder.scale.setScalar(Math.max(0.001, lp));
-      lf.mesh.rotation.x = THREE.MathUtils.lerp(0.35, 1.18, lp) + Math.sin(elapsed * 1.3 + lf.delay * 8) * 0.04;
+      const vis = lp > 0.005;
+      lf.holder.visible = vis;
+      if (vis) {
+        lf.holder.scale.setScalar(lp);
+        lf.mesh.rotation.x = THREE.MathUtils.lerp(0.35, 1.18, lp) + Math.sin(elapsed * 1.3 + lf.delay * 8) * 0.04;
+      }
     }
 
-    // 4. Update 3D Sprouting System ("การแตกหน่อ"): Tendrils draw outward + Secondary Buds bloom!
+    // 4. Update 3D Sprouting System ("การแตกหน่อ"): Culls draw calls completely before sprouting starts!
     const sprout = THREE.MathUtils.clamp(this.state.sproutProgress, 0, 1);
-    for (const sp of this.sprouts) {
+    for (let i = 0; i < this.sprouts.length; i++) {
+      const sp = this.sprouts[i];
+      if (sprout <= sp.delay) {
+        sp.branchMesh.visible = false;
+        sp.budGroup.visible = false;
+        continue;
+      }
       const localS = THREE.MathUtils.clamp((sprout - sp.delay) / (1.0 - sp.delay * 0.8), 0, 1);
       const branchGrow = THREE.MathUtils.smoothstep(localS, 0.0, 0.65);
-      // tube indices must be multiple of 3 for triangles
       const drawCount = Math.floor((sp.totalIndices * branchGrow) / 3) * 3;
-      sp.branchGeo.setDrawRange(0, drawCount);
+      sp.branchMesh.visible = drawCount > 0;
+      if (drawCount > 0) {
+        sp.branchGeo.setDrawRange(0, drawCount);
+      }
 
       const budGrow = THREE.MathUtils.smoothstep(localS, 0.42, 1.0);
-      const budBreath = 1.0 + Math.sin(elapsed * 2.1 + sp.phase) * 0.05;
-      sp.budGroup.scale.setScalar(Math.max(0.0001, budGrow * budBreath));
-      sp.budGroup.rotation.z = Math.sin(elapsed * 1.2 + sp.phase) * 0.08;
+      const budVis = budGrow > 0.005;
+      sp.budGroup.visible = budVis;
+      if (budVis) {
+        const budBreath = 1.0 + Math.sin(elapsed * 2.1 + sp.phase) * 0.05;
+        sp.budGroup.scale.setScalar(budGrow * budBreath);
+        sp.budGroup.rotation.z = Math.sin(elapsed * 1.2 + sp.phase) * 0.08;
 
-      for (let mp = 0; mp < sp.miniPetals.length; mp++) {
-        sp.miniPetals[mp].rotation.x = THREE.MathUtils.lerp(0.05, 0.95, budGrow);
+        const petalRot = THREE.MathUtils.lerp(0.05, 0.95, budGrow);
+        for (let mp = 0; mp < sp.miniPetals.length; mp++) {
+          sp.miniPetals[mp].rotation.x = petalRot;
+        }
       }
     }
 
@@ -934,7 +960,6 @@ export class CelestialGardenScene {
     this.flowerRoot.position.y = -0.15 + this.state.flowerLiftY + Math.sin(elapsed * 1.1) * 0.07;
     this.flowerRoot.position.z = this.state.flowerPushZ;
 
-    //Tilt toward viewer so the gorgeous blossom heart & concentric whorls show depth, plus pointer parallax
     this.flowerRoot.rotation.x = 0.36 - bloom * 0.1 + this.pointer.y * 0.16;
     this.flowerRoot.rotation.z = -this.pointer.x * 0.12;
     this.flowerSpinGroup.rotation.y = elapsed * 0.24 + this.state.spinTurns * Math.PI * 2 + this.pointer.x * 0.32;
@@ -945,14 +970,13 @@ export class CelestialGardenScene {
 
     if (envP > 0.01) {
       this.envelopeRoot.visible = true;
+      this.envelopeLight.visible = true;
       const envEase = 1.0 - Math.pow(1.0 - envP, 2.5);
 
-      // Glide up from deep cosmic space and zoom smoothly into framed hero 3D focal view
       this.envelopeRoot.position.x = this.pointer.x * 0.16 * (1.0 - openP * 0.5);
       this.envelopeRoot.position.y = THREE.MathUtils.lerp(-3.4, -0.35 - openP * 0.38, envEase) + Math.sin(elapsed * 1.5) * 0.04;
       this.envelopeRoot.position.z = THREE.MathUtils.lerp(-4.5, 0.95 + openP * 0.25, envEase);
 
-      // Dramatic 3D entrance rotation settling into interactive perspective pose
       const spinIn = (1.0 - envEase) * Math.PI * 0.85;
       this.envelopeRoot.rotation.y = spinIn + this.pointer.x * 0.22;
       this.envelopeRoot.rotation.x = THREE.MathUtils.lerp(0.48, -0.06 + openP * 0.1, envEase) - this.pointer.y * 0.14;
@@ -960,25 +984,21 @@ export class CelestialGardenScene {
 
       this.envelopeLight.intensity = envEase * 6.5;
 
-      // Hinge open top flap (-X swings flap forward toward viewer and up open!)
       const flapOpen = THREE.MathUtils.smoothstep(openP, 0.05, 0.62);
       this.flapPivot.rotation.x = -flapOpen * Math.PI * 0.92;
 
-      // Crystal Star Seal shatters into stardust as flap opens
       const sealFade = 1.0 - THREE.MathUtils.smoothstep(openP, 0.03, 0.22);
       this.sealMesh.scale.setScalar(Math.max(0.0001, sealFade));
       this.sealMesh.visible = sealFade > 0.01;
 
       if (openP > 0.09 && !this.sealShattered) {
         this.sealShattered = true;
-        const worldPos = new THREE.Vector3();
-        this.sealMesh.getWorldPosition(worldPos);
-        this.triggerSupernova(worldPos, 2.4);
+        this.sealMesh.getWorldPosition(this._worldPosTmp);
+        this.triggerSupernova(this._worldPosTmp, 2.4);
       } else if (openP < 0.04) {
         this.sealShattered = false;
       }
 
-      // Slide 3D letter upward out of pocket and smoothly hand off to foreground Holographic DOM card
       const slideOut = THREE.MathUtils.smoothstep(openP, 0.28, 0.85);
       this.letter3DMesh.position.y = slideOut * 1.15;
       this.letter3DMesh.position.z = 0.024 + slideOut * 0.22;
@@ -988,30 +1008,35 @@ export class CelestialGardenScene {
       this.letter3DMesh.visible = domHandoff > 0.02;
     } else {
       this.envelopeRoot.visible = false;
+      this.envelopeLight.visible = false;
       this.envelopeLight.intensity = 0;
     }
 
-    // 6. Update Supernova Burst Particles
-    const burstPos = this.burstPoints.geometry.attributes.position;
-    let burstDirty = false;
-    for (let i = 0; i < this.burstLives.length; i++) {
-      if (this.burstLives[i] > 0) {
-        burstDirty = true;
-        this.burstLives[i] -= dt * 0.65;
-        const v = this.burstVelocities[i];
-        v.y -= dt * 0.85; // gentle cosmic gravity
-        burstPos.setXYZ(
-          i,
-          burstPos.getX(i) + v.x * dt,
-          burstPos.getY(i) + v.y * dt,
-          burstPos.getZ(i) + v.z * dt
-        );
-        if (this.burstLives[i] <= 0) {
-          burstPos.setY(i, -999);
+    // 6. Update Supernova Burst Particles (skips loop & draw call completely when inactive)
+    if (this.burstActive) {
+      const burstPos = this.burstPoints.geometry.attributes.position;
+      let stillAlive = false;
+      for (let i = 0; i < this.burstLives.length; i++) {
+        if (this.burstLives[i] > 0) {
+          stillAlive = true;
+          this.burstLives[i] -= dt * 0.65;
+          const v = this.burstVelocities[i];
+          v.y -= dt * 0.85;
+          burstPos.setXYZ(
+            i,
+            burstPos.getX(i) + v.x * dt,
+            burstPos.getY(i) + v.y * dt,
+            burstPos.getZ(i) + v.z * dt
+          );
+          if (this.burstLives[i] <= 0) {
+            burstPos.setY(i, -999);
+          }
         }
       }
+      burstPos.needsUpdate = true;
+      this.burstActive = stillAlive;
+      this.burstPoints.visible = stillAlive;
     }
-    if (burstDirty) burstPos.needsUpdate = true;
 
     // 7. Orbit Dynamic Lights & Camera
     this.keyLight.position.x = Math.cos(elapsed * 0.5) * 3.8;
