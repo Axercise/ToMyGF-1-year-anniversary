@@ -36,23 +36,21 @@
       id="bg-plate-nebula"
       class="bg-fade-plate plate-nebula"
       src="./assets/galaxy-nebula-pink.jpg"
+      decoding="async"
       alt=""
     />
     <img
       id="bg-plate-bokeh"
       class="bg-fade-plate plate-bokeh"
       src="./assets/galactic-rose-bokeh.jpg"
+      decoding="async"
       alt=""
     />
-    <!-- Live 30fps Galactic Light-Leak & Petal Bokeh Animation Video -->
-    <video
+    <!-- Live Galactic Light-Leak & Petal Bokeh Ambient Layer -->
+    <canvas
       id="galactic-video"
       class="galactic-video-layer"
-      autoplay
-      muted
-      loop
-      playsinline
-    ></video>
+    ></canvas>
     <div class="cosmic-vignette"></div>
   </div>
 
@@ -62,29 +60,11 @@
   <!-- Interactive Pointer Stardust Trail Canvas -->
   <canvas id="stardust-canvas" aria-hidden="true"></canvas>
 
-  <!-- Floating Top Navigation & Cinema Controls -->
+  <!-- Floating Top Navigation -->
   <header class="floating-hud">
     <div class="brand-mark">
       <span class="pulse-gem"></span>
       <span class="brand-title">ของขวัญแด่คนพิเศษ</span>
-    </div>
-
-    <div class="hud-actions">
-      <button id="btn-auto-cinema" class="glass-pill-btn primary-glow" type="button">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M8 5.14v14l11-7-11-7z" />
-        </svg>
-        <span id="cinema-btn-label">เล่นวิดีโออนิเมชัน</span>
-      </button>
-
-      <button id="btn-audio" class="glass-pill-btn" type="button" aria-pressed="false">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 18V5l12-2v13" />
-          <circle cx="6" cy="18" r="3" />
-          <circle cx="18" cy="16" r="3" />
-        </svg>
-        <span id="audio-btn-label">เปิดเสียงเพลง</span>
-      </button>
     </div>
   </header>
 
