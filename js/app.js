@@ -13,7 +13,7 @@ const galacticVideo = document.getElementById('galactic-video');
 
 const garden = new CelestialGardenScene(webglCanvas);
 const videoController = initGalacticVideoStream(galacticVideo);
-const cursorStardust = initCursorStardust(stardustCanvas);
+initCursorStardust(stardustCanvas);
 
 // Backdrop Fade-Blur Elements
 const plateNebula = document.getElementById('bg-plate-nebula');
@@ -26,22 +26,6 @@ const railActiveState = railDots.map((_, idx) => idx === 0);
 // 3D Love Letter Elements
 const letterStage = document.getElementById('letter-stage-3d');
 const holoLetter = document.getElementById('holographic-letter');
-const headlineEl = document.getElementById('letter-headline');
-const messageEl = document.getElementById('letter-message');
-const signEl = document.getElementById('letter-sign');
-
-// Restore any personalized edits from localStorage
-const savedLetter = localStorage.getItem('celestial_gift_letter_v1');
-if (savedLetter) {
-  try {
-    const parsed = JSON.parse(savedLetter);
-    if (parsed.headline) headlineEl.textContent = parsed.headline;
-    if (parsed.message) messageEl.textContent = parsed.message;
-    if (parsed.sign) signEl.textContent = parsed.sign;
-  } catch (_) {
-    // Keep authored defaults
-  }
-}
 
 // ============================================================================
 // 2. MASTER GSAP SCROLLTRIGGER 3D METAMORPHOSIS CHOREOGRAPHY
@@ -307,76 +291,4 @@ railDots.forEach((dot) => {
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     window.scrollTo({ top: targetP * maxScroll, behavior: 'smooth' });
   });
-});
-
-// ============================================================================
-// 4. CELEBRATE SUPERNOVA, REPLAY 3D ENVELOPE & INLINE EDIT
-// ============================================================================
-const btnCelebrate = document.getElementById('btn-celebrate');
-btnCelebrate?.addEventListener('click', (e) => {
-  garden.triggerSupernova(new THREE.Vector3(0, 0.25, 2.5), 3.4);
-  cursorStardust?.spawnBurst(
-    e.clientX || window.innerWidth * 0.5,
-    e.clientY || window.innerHeight * 0.65
-  );
-
-  gsap.fromTo(
-    holoLetter,
-    { scale: 0.97 },
-    { scale: 1, duration: 0.65, ease: 'elastic.out(1.1, 0.45)' }
-  );
-});
-
-// Replay 3D Envelope Zoom & Flap Opening Animation right on screen
-const btnReplayOpen = document.getElementById('btn-replay-open');
-btnReplayOpen?.addEventListener('click', () => {
-  garden.sealShattered = false;
-
-  const replayTl = gsap.timeline();
-  replayTl
-    .to(letterStage, { opacity: 0, y: 80, scale: 0.76, duration: 0.45, ease: 'power2.in' }, 0)
-    .to(garden.state, { envelopeOpen: 0, duration: 0.5, ease: 'power2.inOut' }, 0)
-    .to(garden.state, { envelopeOpen: 1, duration: 1.45, ease: 'power3.out' }, 0.6)
-    .to(
-      letterStage,
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 1.15,
-        ease: 'back.out(1.25)'
-      },
-      1.05
-    );
-});
-
-// Inline Personalize / Edit Message Toggle
-const btnEditLetter = document.getElementById('btn-edit-letter');
-const editLetterLabel = document.getElementById('edit-letter-label');
-let isEditing = false;
-
-btnEditLetter?.addEventListener('click', () => {
-  isEditing = !isEditing;
-  [headlineEl, messageEl, signEl].forEach((el) => {
-    if (el) el.setAttribute('contenteditable', String(isEditing));
-  });
-
-  btnEditLetter.classList.toggle('is-active', isEditing);
-  if (editLetterLabel) {
-    editLetterLabel.textContent = isEditing ? 'บันทึกข้อความ' : 'แก้ไขข้อความ';
-  }
-
-  if (isEditing) {
-    headlineEl?.focus();
-  } else {
-    localStorage.setItem(
-      'celestial_gift_letter_v1',
-      JSON.stringify({
-        headline: headlineEl?.textContent?.trim(),
-        message: messageEl?.textContent?.trim(),
-        sign: signEl?.textContent?.trim()
-      })
-    );
-    garden.triggerSupernova(new THREE.Vector3(0, 0.2, 2.4), 2.4);
-  }
 });
